@@ -18,10 +18,16 @@ Future work will focus on improving data completeness, validating building-match
 
 ## Project Materials
 
-- Latest Presentation: [`presentation-2/slides.typ`](presentation-2/slides.typ)
-- Latest Report: [`report-2/report 2.typ`](report-2/report%202.typ)
+Each submitted document has its own folder with its references (`refs.yml`) and a frozen copy of the data it reads (`data/*.csv`), so rebuilding the pipeline never changes it.
 
-The original project proposal is available in [`report/proposal.typ`](report/proposal.typ).
+| Document | Source |
+| --- | --- |
+| Proposal | [`report/proposal/proposal.typ`](report/proposal/proposal.typ) |
+| Report 1 | [`report/1/report 1.typ`](report/1/report%201.typ) |
+| Report 2 | [`report/2/report 2.typ`](report/2/report%202.typ) |
+| Presentation 1 | [`presentation/1/presentation-1.pdf`](presentation/1/presentation-1.pdf) (PDF of the original PowerPoint) |
+| Presentation 2 | [`presentation/2/slides.typ`](presentation/2/slides.typ) |
+| Presentation 3 (draft) | [`presentation-3/slides.typ`](presentation-3/slides.typ) |
 
 ## Building the Project
 
@@ -39,10 +45,8 @@ uv run python dbt/regenerate.py
 1. `dbt build` loads the data into DuckDB (`dbt/ds5500.duckdb`), runs the models and their tests, and writes the analysis CSVs to `dbt/analysis_outputs/`.
 2. The 20-year Monte Carlo, first a zero-uncertainty check against dbt, then 5,000 draws (seed 5500).
 3. The matching sensitivity outputs (`dbt/portfolio_matching_sensitivity.py`): the feature, HVAC-label, and per-option tables, the decision-level agreement table, and the cross-validated choice of distance coefficients.
-4. The Report 2 figures (`report-2/make_berdo_figures.py`), then the report itself, compiled to `report-2/report 2.pdf`.
-
-Pass `--no-report` to skip compiling the report. To compile only the report from the tracked outputs, run this from the repository root:
+The submitted documents don't depend on these outputs. Compile any of them from the repository root, for example:
 
 ```sh
-typst compile --root . "report-2/report 2.typ"
+typst compile "report/2/report 2.typ"
 ```

@@ -246,6 +246,9 @@ dbt/target/
 !/data/raw/berdo_policies/*.pdf
 !/data/raw/eia_aeo2026/*.pdf
 
+# Presentation 1 exists only as a PDF of the original PowerPoint
+!/presentation/1/*.pdf
+
 # Regenerable analysis outputs: LOO residuals (dbt model analysis_loo_residuals) and the Monte Carlo
 # --zero-uncertainty parity checks
 dbt/analysis_outputs/loo_residuals.csv

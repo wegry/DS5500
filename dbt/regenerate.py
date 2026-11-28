@@ -1,18 +1,18 @@
 """Regenerate every tracked analysis output after a model change.
 
     uv run python dbt/regenerate.py            # from the DS5500 root
-    uv run python dbt/regenerate.py --no-report
 
 1. `dbt build`: the models, their tests, and the analysis models that write their CSVs
-   (leave-one-out validation, matching validation, k sensitivity, and Report 2's
-   matching_validation.csv).
+   (leave-one-out validation, matching validation, k sensitivity, and the data behind the
+   report figures).
 2. The 20-year Monte Carlo, which stays in Python for its sampling: a zero-uncertainty
    check against dbt, then the full run with the settings below.
 3. The matching sensitivity (dbt/portfolio_matching_sensitivity.py --with-hvac): the
    feature, HVAC-label, and per-option leave-one-out tables, the decision-level agreement
-   table, and the cross-validated distance coefficients in Report 2.
-4. Report 2's figures (report-2/make_berdo_figures.py), whose annotations quote model
-   results, then Report 2, compiled to check that it still builds (the PDF is not tracked).
+   table, and the cross-validated distance coefficients.
+
+The submitted reports and presentations (report/, presentation/) read frozen copies of
+these outputs in their own data/ folders, so regenerating never changes them.
 
 Stops at the first failing step.
 """
@@ -20,7 +20,6 @@ Stops at the first failing step.
 from __future__ import annotations
 
 import argparse
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -42,9 +41,7 @@ def run(label: str, command: list[str], cwd: Path = ROOT) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--no-report", action="store_true", help="skip compiling Report 2")
-    args = parser.parse_args()
+    argparse.ArgumentParser(description=__doc__.split("\n")[0]).parse_args()
 
     run("dbt build", [str(BIN / "dbt"), "build"], cwd=DBT)
 
@@ -56,15 +53,6 @@ def main() -> None:
 
     run("Matching sensitivity",
         [py, "dbt/portfolio_matching_sensitivity.py", "--with-hvac", "--seed", str(SEED)])
-
-    run("Report 2 figures", [py, "report-2/make_berdo_figures.py"])
-
-    if not args.no_report:
-        typst = shutil.which("typst")
-        if typst is None:
-            print("\n== Report 2: typst not found, skipped")
-        else:
-            run("Report 2", [typst, "compile", "--root", ".", "report-2/report 2.typ"])
 
     print("\nDone. Review the changes with `git diff --stat`.")
 

@@ -1,12 +1,9 @@
 -- Leave-one-out error for every matching configuration, {unweighted, inverse_distance} x
 -- {no district rule, district rule}, at k = 1 .. floor(sqrt(n)): the evidence for the
 -- project's match_k, match_weighting and match_district_rule. Writes
--- analysis_outputs/weighted_district/summary.csv and Report 2's matching_validation.csv.
+-- analysis_outputs/weighted_district/summary.csv (frozen in Report 2 as matching_validation.csv).
 -- Grain: k x method x rule.
-{{ config(post_hook=[
-    "{{ export_csv('weighted_district/summary.csv', 'k, rule, method') }}",
-    "{{ export_csv('matching_validation.csv', 'k, rule, method', dir=var('report_data_dir')) }}",
-]) }}
+{{ config(post_hook="{{ export_csv('weighted_district/summary.csv', 'k, rule, method') }}") }}
 
 select
     k::int as k,
