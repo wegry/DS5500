@@ -664,19 +664,19 @@
 // ---- 8. the 20-year method, owner vs society --------------------------------
 
 #s([Emissions have different costs for owners and society], stop: 3)[
-  #set text(size: 15pt)
-  #align(center, block(inset: 8pt, radius: 6pt, stroke: 0.6pt + rule, text(size: 16pt)[
+  #set text(size: 14pt)
+  #align(center, block(inset: 6pt, radius: 6pt, stroke: 0.6pt + rule, text(size: 15pt)[
     $
       "Cost" = underbrace(C_"equipment", "install + replace" \ "− value left at yr 20")
       + sum_(t=1)^(20) (overbrace(E_t, "energy bills" \ "in year" t) + overbrace(P_t, "emissions cost" \ "in year" t)) / underbrace((1+r)^t, "future dollars" \ "count less")
     $
   ]))
-  #v(8pt)
+  #v(2pt)
   #figure(
     table(
       columns: (auto, 1fr, 1fr),
       align: (left, left, left),
-      inset: (x: 8pt, y: 4pt),
+      inset: (x: 8pt, y: 3pt),
       table.hline(stroke: 0.8pt),
       table.header([], [Owner's view], [Society's view]),
       table.hline(stroke: 0.5pt),
@@ -762,7 +762,7 @@
         height: 4.6cm,
         xlim: (0, stats.over_limit_today),
         ylim: (-0.6, n - 0.4),
-        xlabel: [Offices over the limit at today's factor (of #stats.over_limit_today): owner's cheapest 20-year option],
+        xlabel: [Offices over the limit at today's factor (of #stats.over_limit_today): \ owner's cheapest 20-year option],
         yaxis: (ticks: ys.zip(labels), subticks: none),
         xaxis: (ticks: (0, 25, 50, 75, stats.over_limit_today), subticks: none),
         grid: none,
@@ -837,7 +837,7 @@
         v(-2pt)
         chart(lq.diagram(
           width: 13cm,
-          height: 6cm,
+          height: 5.4cm,
           xlim: (-0.6, 1.6),
           ylim: (0, 1450),
           ylabel: [Savings vs. no retrofit (\$ thousands)],
@@ -1030,7 +1030,7 @@
     figure(
       chart(lq.diagram(
         width: 14cm,
-        height: 6cm,
+        height: 5.4cm,
         xlim: (0, xmax),
         ylim: (0, stats.over_limit + 9),
         xlabel: [ACP rate (\$ per ton)],
@@ -1071,7 +1071,7 @@
           fill: c-orange.darken(15%),
           weight: "bold",
         )[Median: \$#calc.round(med)])),
-        lq.place(xmax - 40, shown.len(), align: top + right, pad(top: 4pt, text(
+        lq.place(xmax - 40, shown.len(), align: bottom + right, pad(bottom: 4pt, text(
           size: 11pt,
           fill: ink-2,
         )[+#above more above \$3k])),
