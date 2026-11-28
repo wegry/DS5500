@@ -1,0 +1,22 @@
+# Presentation 2
+
+Presented 2026-11-08. The numbers are frozen as of that day (commit b2cebc5):
+
+- `data/outcomes.csv`, `scenarios.csv`, `case_study.csv`, `breakeven.csv`,
+  `farnsworth_options.csv`, and `stats.csv` (formerly `stats.json`) came from
+  `presentation-2/make_data.py`, since replaced by the dbt models `analysis_breakeven_acp`,
+  `analysis_energy_scenario_outcomes`, and `analysis_case_study`.
+- `data/financial_k_summary.csv`, `loo_k_summary.csv`, and `loo_tests.csv` are copies of
+  `dbt/analysis_outputs/` at b2cebc5, and `berdo_emissions_standards.csv` of the dbt seed.
+
+The `make_*_figure.py` scripts redraw the images in `img/` from `data/` (the deck itself
+plots with lilaq and only uses `img/map.png` and the photos).
+
+# Building
+
+From the repo root:
+
+```sh
+typst compile presentation/2/slides.typ presentation/2/slides.pdf
+uvx --from touying touying compile --format pptx presentation/2/slides.typ --output team-7.pptx
+```

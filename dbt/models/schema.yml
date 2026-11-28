@@ -224,3 +224,15 @@ models:
       - unique:
           arguments:
             column_name: "k || '-' || method || '-' || rule"
+  # Report 2's BERDO data figures (report/2/make_berdo_figures.py)
+  - name: analysis_berdo_completeness
+    columns:
+      - name: building_use
+        data_tests: [unique, not_null]
+  - name: analysis_office_mixed_use
+    columns:
+      - name: berdo_id
+        data_tests: [unique, not_null]
+      # every office needs a property-type list to have a share
+      - name: other_share
+        data_tests: [not_null]

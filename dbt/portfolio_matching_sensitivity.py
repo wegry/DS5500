@@ -299,7 +299,7 @@ def main():
                         len(upgrades), errors.size, *scores.round(6),
                         round(scores[0] - reference[0], 6)))
 
-    with (ROOT.parent / "report-2/data/matching_validation.csv").open(newline="", encoding="utf-8") as f:
+    with (ROOT / "analysis_outputs/weighted_district/summary.csv").open(newline="", encoding="utf-8") as f:
         archived = list(csv.DictReader(f))
     for rule in (False, True):
         ordered = ranking(distance, rule)
