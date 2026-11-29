@@ -764,7 +764,7 @@
   ]
 ]
 #speaker-note[
-  [ZW] For each building we compare 24 alternatives, the 23 retrofits and doing nothing, and keep both the cheapest overall and the cheapest that meets the 2030 limit. Total cost over 20 years follows the European global cost method: equipment, minus its value left at the end, plus energy bills and emissions costs, with future dollars discounted.
+  [KT] For each building we compare 24 alternatives, the 23 retrofits and doing nothing, and keep both the cheapest overall and the cheapest that meets the 2030 limit. Total cost over 20 years follows the European global cost method: equipment, minus its value left at the end, plus energy bills and emissions costs, with future dollars discounted.
 
   The key difference is how we value emissions. Owners pay 234 dollars a ton, but only above their limit. Emissions below it still do damage, so for society we use the EPA's social cost of carbon, 281 dollars a ton in 2025 dollars, on all emissions. We leave the ACP out of society's cost, since it's money moving from the owner to the city.
 
@@ -851,20 +851,15 @@
   #takeaway[BERDO's projected electricity emissions have a greater impact on 2030 compliance than the energy price scenarios we evaluated.]
 ]
 #speaker-note[
-  [KL] This slide shows how future electricity emissions and energy prices affect our retrofit recommendations.
+  [KL] This slide shows how future electricity emissions and energy prices change our recommendations.
 
-  The top bar represents today's conditions, where 99 offices exceed the 2030 emissions limit. Of those, 42 would choose a retrofit that meets the limit.
+  At today's grid factor, 42 of the 99 offices over the limit would pick a retrofit that meets it. With BERDO's projected factor, 35 to 37 of the remaining 81 do, depending on the energy price scenario.
 
-  However, BERDO projects lower emissions per unit of electricity, partly because Massachusetts requires an increasing share of renewable energy. Under these projections, 18 offices meet the 2030 limit without making any changes to their buildings.
-
-  Among the remaining 81 offices, between 35 and 37 choose compliant retrofits across our different energy price scenarios.
-
-  We also tested changing energy prices alone, which left the number of compliant owner recommendations unchanged.
-
-  This suggests that BERDO's projected electricity emissions have a much greater impact on compliance outcomes than the energy price scenarios we evaluated.
+  Changing energy prices alone didn't change the number of compliant owner picks. So BERDO's projected grid factor matters much more for compliance than the price scenarios we tested.
 ]
 
-// ---- 10. answer: the case, every Farnsworth option's 20-year cost as a swarm -----
+// ---- 10. answer: the case ----------------------------------------------------
+// (the swarm of every option is a backup slide; its helpers stay here)
 
 // Beeswarm offsets: walk the points in x order and give each the smallest vertical offset
 // (0, then alternating up and down in `step`s) at which its circle of diameter `d` clears
@@ -901,110 +896,105 @@
 }
 #let musd(r) = m2(float(r.global_cost_mid_usd) / 1e6)
 
-#s([Back to Farnsworth: only heat pumps beat doing nothing and meet the limit], stop: 4)[
-  #let x0 = 1.8
-  #let x1 = 8.5
-  #let chart-w = 21.5 // cm
-  #let chart-h = 5.8 // cm
-  #let y-lim = (-0.6, 1.75)
-  #let cm-per-x = chart-w / (x1 - x0)
-  #let cm-per-y = chart-h / (y-lim.at(1) - y-lim.at(0))
-  #let dot = 0.36 // cm, a little more than the 10pt markers so they don't touch
-  #let rows = (("financial", 1, [Owner]), ("societal", 0, [Society]))
-  // one entry per option on the chart: (x in $M, y, meets the limit, no retrofit, upgrade id)
-  #let pts = {
-    rows
-      .map(((who, row, _)) => {
-        let opts = case-results
-          .filter(r => r.perspective == who)
-          .map(r => (
-            float(r.global_cost_mid_usd) / 1e6,
-            r.meets_standard_at_start == "true",
-            r.upgrade_id == "0",
-            r.upgrade_id,
-          ))
-          .filter(((x, ..)) => x <= x1)
-          .sorted(key: ((x, ..)) => x)
-        let dy = swarm-offsets(opts.map(((x, ..)) => (x - x0) * cm-per-x), dot, dot / 3)
-        opts.zip(dy).map((((x, ok, base, id), d)) => (x, row + d / cm-per-y, ok, base, who + "/" + id))
-      })
-      .flatten()
-      .chunks(5)
-  }
-  #let pick(f) = {
-    let sel = pts.filter(f)
-    (sel.map(p => p.at(0)), sel.map(p => p.at(1)))
-  }
-  // where an option's dot sits in a row (x past the axis for off-scale options)
-  #let dot-at(who, r) = {
-    let p = pts.find(p => p.at(4) == who + "/" + r.upgrade_id)
-    if p == none { (x1, rows.find(((w, ..)) => w == who).at(1)) } else { (p.at(0), p.at(1)) }
-  }
-  // one label, with a leader line to its dot in each row; lines go under the dots and label
-  #let leaders(at, ends) = ends.map(((ex, ey)) => lq.plot(
-    (at.at(0), ex),
-    (at.at(1), ey),
-    mark: none,
-    stroke: 0.7pt + ink-2,
-  ))
-  #let label(at, fill, body, weight: "regular") = lq.place(..at, align: center + horizon, box(
-    fill: white,
-    inset: (x: 3pt, y: 2pt),
-    align(center, text(size: 11.5pt, fill: fill, weight: weight, body)),
-  ))
-  #let both(f) = rows.map(((who, ..)) => dot-at(who, f(who)))
-  #let hp = both(case-cheapest)
-  #let vrf = both(case-priciest-compliant)
-  #let geo = both(case-priciest)
-  #let hp-at = (hp.at(0).at(0) - 0.5, 0.5)
-  #let vrf-at = ((vrf.at(0).at(0) + vrf.at(1).at(0)) / 2 - 0.3, 0.5)
-  #let geo-at = (x1 - 0.65, 0.5)
-  #let legend-dot(fill, stroke, label) = (
-    box(baseline: 1pt, circle(radius: 4.5pt, fill: fill, stroke: stroke)) + h(4pt) + label
+#s([Back to Farnsworth: cutting emissions also minimizes costs], stop: 4)[
+  #let opts = (
+    (15, [Heat pump boiler], green),
+    (55, [LED lighting + heat pumps], c-blue),
+    (21, [Air-handler recovery], c-orange),
+  )
+  #let lenses = (
+    ("financial", [Owner]),
+    ("societal", [Society]),
+  )
+  #let xs = range(lenses.len())
+  #let swatch(c, t) = (
+    box(
+      baseline: 1pt,
+      rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
+    )
+      + h(4pt)
+      + t
   )
 
-  #align(center, text(size: 13pt)[
-    #legend-dot(c-blue, none, [Meets the 2030 limit]) #h(18pt)
-    #legend-dot(c-gray, none, [Over the limit]) #h(18pt)
-    #legend-dot(white, 1.5pt + ink, [No retrofit])
-  ])
-  #v(-4pt)
-  #figure(
-    chart(lq.diagram(
-      width: chart-w * 1cm,
-      height: chart-h * 1cm,
-      xlim: (x0, x1),
-      ylim: y-lim,
-      xlabel: [20-year cost, 2027–2046 (2025 dollars, discounted)],
-      xaxis: (ticks: range(2, 9).map(t => (t, [\$#(t)M])), subticks: none),
-      yaxis: (ticks: rows.map(((_, row, label)) => (row, text(size: 14pt, weight: "bold")[#label])), subticks: none),
-      grid: none,
-      lq.hlines(..rows.map(((_, row, _)) => row), stroke: 0.6pt + rule),
-      ..leaders(hp-at, hp),
-      ..leaders(vrf-at, vrf),
-      ..leaders(geo-at, geo),
-      lq.plot(..pick(p => not p.at(3) and not p.at(2)), stroke: none, mark: "o", mark-size: 10pt, color: c-gray),
-      lq.plot(..pick(p => p.at(2)), stroke: none, mark: "o", mark-size: 10pt, color: c-blue),
-      // no retrofit as a ring: a dark dot with a smaller white one on top
-      lq.plot(..pick(p => p.at(3)), stroke: none, mark: "o", mark-size: 10pt, color: ink),
-      lq.plot(..pick(p => p.at(3)), stroke: none, mark: "o", mark-size: 6.5pt, color: white),
-      label(hp-at, c-blue, weight: "bold")[Heat pump boiler \ (cheapest)],
-      label(vrf-at, c-blue)[Variable refrigerant flow \ (priciest compliant)],
-      label(geo-at, ink-2)[Geothermal \ (priciest, off scale)],
-    )),
-    caption: [Every option's 20-year cost at 24–32 Farnsworth St; projected grid, mid prices and installation costs.],
+  #grid(
+    columns: (1.35fr, 1fr),
+    column-gutter: 20pt,
+    figure(
+      {
+        align(center, text(
+          size: 11pt,
+          opts.map(((_, name, color)) => swatch(color, name)).join(h(10pt)),
+        ))
+        v(-2pt)
+        chart(lq.diagram(
+          width: 13cm,
+          height: 5.4cm,
+          xlim: (-0.6, 1.6),
+          ylim: (0, 1450),
+          ylabel: [Savings vs. no retrofit (\$ thousands)],
+          xaxis: (
+            ticks: xs.zip(lenses.map(l => l.at(1))),
+            subticks: none,
+          ),
+          yaxis: (subticks: none, exponent: 0),
+          grid: none,
+          ..opts
+            .enumerate()
+            .map(((j, (id, name, color))) => {
+              let vals = lenses.map(l => {
+                let r = case-results.find(r => r.upgrade_id == str(id) and r.perspective == l.at(0))
+                float(r.savings_vs_no_upgrade_usd) / 1000
+              })
+              (
+                lq.bar(
+                  xs,
+                  vals,
+                  offset: (j - 1) * 0.25,
+                  width: 0.23,
+                  fill: color,
+                  stroke: none,
+                ),
+                ..xs.map(i => lq.place(
+                  i + (j - 1) * 0.25,
+                  vals.at(i),
+                  align: bottom,
+                  pad(y: 3pt, text(size: 11pt, fill: ink)[
+                    #calc.round(vals.at(i))k
+                  ]),
+                )),
+              )
+            })
+            .flatten(),
+          lq.hlines(0, stroke: 1.2pt + ink),
+        ))
+      },
+      caption: [
+        24–32 Farnsworth St: discounted savings over 2027–2046 compared with no retrofit, at baseline
+        energy prices and mid installation costs.
+      ],
+    ),
+    {
+      set text(size: 14.5pt)
+      v(10pt)
+      list(
+        [*Heat pump boiler with electric backup:* cheapest from both perspectives.],
+        [Approximately *\$515k* in installation costs.],
+        [*55.7% reduction* in projected 2030 emissions, bringing intensity from 4.55 to 2.02 kg CO#sub[2]e/ft².],
+        [Meets the 2030 emissions limit of 3.2.],
+      )
+    },
   )
-  #v(1fr)
-  #takeaway[At Farnsworth, the owner's cheapest option is also society's, and it meets the 2030 limit.]
+  #v(12pt)
+  #takeaway[
+    At Farnsworth, the same retrofit minimizes owner and societal costs while meeting the 2030 emissions limit.
+  ]
 ]
 #speaker-note[
-  [ZW] Back to 24 Farnsworth Street. Each dot is one option's 20-year cost, so further right costs more, with the owner on top and society below. Blue meets the 2030 limit, gray doesn't, and the open circle is doing nothing.
+  [ZW] Back to 24 Farnsworth Street. The cheapest option for both the owner and society is a heat pump boiler with electric backup.
 
-  Many options land near doing nothing, and insulation, solar and lighting don't get Farnsworth under the limit. In both views the cheapest is a heat pump boiler with electric backup: about 515 thousand dollars to install, saving the owner 261 thousand over 20 years and society about 1.26 million, while cutting projected 2030 emissions by 56 percent.
+  It costs about 515 thousand dollars to install, but over 20 years it saves the owner 261 thousand dollars compared with doing nothing, and society about 1.26 million.
 
-  Compliance isn't automatically cheap, though. The priciest compliant option, variable refrigerant flow heat pumps, costs the owner #musd(case-priciest-compliant("financial")), more than twice the heat pump boiler's #musd(case-cheapest("financial")). Geothermal is off the chart.
-
-  Here, owner and society line up. Across the portfolio, they often don't.
+  It also cuts projected 2030 emissions by about 56 percent, well under the limit. Here, owner and society line up. Across the portfolio, they often don't.
 ]
 
 // ---- 11. Portfolio-level results -------------------------------------
@@ -1089,7 +1079,7 @@
   ]
 ]
 #speaker-note[
-  [KL] Looking beyond Farnsworth, we find that investing in a retrofit is cheaper than doing nothing for all 81 offices exceeding the projected 2030 emissions limit, from both perspectives.
+  [KT] Looking beyond Farnsworth, we find that investing in a retrofit is cheaper than doing nothing for all 81 offices exceeding the projected 2030 emissions limit, from both perspectives.
 
   Over 20 years, these investments could generate 39 million dollars in savings for building owners and 103 million dollars in savings for society.
 
@@ -1182,8 +1172,6 @@
         [At today's *\$#today/t*, a compliant retrofit is cheapest for *#at-today* of #stats.over_limit offices.],
 
         [At *\$1,000/t*, that number rises to *#(be.filter(v => v <= 1000).len())*.],
-
-        [For *#(stats.over_limit - n-opt)* offices, none of the evaluated retrofits meets the 2030 limit.],
       )
     },
   )
@@ -1192,15 +1180,11 @@
   ]
 ]
 #speaker-note[
-  [KT] Our results raise an interesting policy question: how much would compliance payments need to increase before meeting the emissions limit becomes the cheapest choice?
+  [KT] So how high would the ACP need to be before meeting the limit becomes the cheapest choice? For each office with a compliant retrofit, we find its break-even payment.
 
-  To investigate this, we calculate the break-even payment for each building with a compliant retrofit option.
+  Even with no ACP, a compliant retrofit is cheapest for 29 offices. At today's 234 dollars a ton it's 35, and at 1,000 dollars a ton it's 50.
 
-  Interestingly, even without compliance payments, meeting the limit is the cheapest choice for 29 offices. At today's rate of 234 dollars per ton, that number increases to 35. At a hypothetical rate of 1,000 dollars per ton, it reaches 50.
-
-  However, for 10 buildings, none of the retrofits we evaluated meets the emissions limit. Increasing the payment alone does not solve their underlying emissions problem.
-
-  So the broader takeaway is that financial incentives matter, but so does having effective retrofit options available.
+  The band at the top is offices where none of the retrofits we evaluated meets the limit, so a higher payment alone won't fix those. Incentives matter, but so do better retrofit options.
 ]
 
 // ---- 13: Monte Carlo -------------------------------------------------------
@@ -1323,7 +1307,7 @@
   #takeaway[Use these to find buildings worth a closer look. Anyone signing a contract needs a real audit first.]
 ]
 #speaker-note[
-  [TBD] These results have several limits. We lack contractor quotes and omit Mass Save rebates; BERDO also lacks commercial HVAC labels, and stories are estimates. Grid pathways are policy choices, and we model one 2027 decision without budgets or staged work. Among excluded offices, about 57% of those with energy data exceed the limit, suggesting the 81 at-risk offices may be an undercount. Treat these results as a screen for closer review, not an audit or investment plan.
+  [ZW] A few things we can't account for. We've only validated against simulations, never a real retrofit. Our costs are benchmarks with no contractor quotes or Mass Save rebates (so heat pumps probably look pricier than they are). The match can't see HVAC systems, BERDO's grid factors could change, and we make one decision in 2027 with no budget or staging. And the offices we had to leave out look more likely to be over the limit, so 81 is probably low.
 ]
 
 // ---- 14. Conclusion --------------------------------------------------------
@@ -1337,6 +1321,8 @@
     int(owner-outcomes.acp_only) + int(owner-outcomes.retrofit_over) + int(owner-outcomes.retrofit_compliant)
   )
   #let owner-compliant = int(owner-outcomes.retrofit_compliant)
+  #let at-1000 = breakeven.filter(v => v <= 1000).len()
+  #let no-option = stats.over_limit - breakeven.len()
 
   #let point(title, body) = {
     text(size: 15pt, weight: "bold", fill: navy)[#title]
@@ -1368,32 +1354,32 @@
     },
     {
       text(size: 17pt, weight: "bold", fill: navy)[
-        Future work
+        What this means for Boston
       ]
       v(2pt)
       point(
-        [Real-world validation],
-        [Validate predictions against observed retrofit outcomes.],
+        [Raising the ACP works slowly],
+        [Even at *\$1,000/t*, only *#at-1000* of #stats.over_limit offices would pick a compliant retrofit.],
       )
       point(
-        [Building compatibility],
-        [Improve matching for buildings with unusual fuel mixes and expand available retrofit options.],
+        [Heat pump rebates could matter],
+        [Heat pumps are most compliant picks, and our costs leave out Mass Save rebates.],
       )
       point(
-        [Broader applicability],
-        [Extend the framework beyond offices and incorporate budget and scheduling constraints.],
+        [Some offices need more options],
+        [For *#no-option* offices, none of the retrofits we evaluated meets the limit.],
       )
     },
   )
   #v(1fr)
   #takeaway[
-    Owners save by retrofitting either way. A higher ACP is what would push more of them to retrofits that meet the limit.
+    Retrofits already pay off for owners. Getting them to retrofits that meet the limit takes more than today's ACP.
   ]
 ]
 #speaker-note[
-  [KT] Our data science contribution is matching real offices to ComStock. In leave-one-out tests, it cut mean absolute prediction error by about 12% compared with pooling all eligible models. In the projected 20-year scenario, the 81 at-risk offices save owners about 39 million dollars compared with no retrofit, yet the owner's cheapest option meets the 2030 standard for only 35 of them.
+  [KT] Our data science contribution is matching real offices to ComStock, which cut prediction error by about 12% compared with pooling. Across the 81 at-risk offices, retrofits save owners about 39 million dollars over 20 years, yet the owner's cheapest option meets the 2030 limit for only 35.
 
-  These are modeled estimates, and we haven't observed real outcomes. The most useful extensions would be validating against real retrofits, improving matching for unusual buildings, and extending the analysis beyond offices.
+  For Boston, raising the ACP works slowly: even at 1,000 dollars a ton, only 50 would pick a compliant retrofit. Heat pump rebates could help, since heat pumps are most of the compliant picks. And 10 offices need retrofits beyond the ones we evaluated.
 
   Our comparison ranks modeled costs and compliance. It can't tell us what owners will actually choose.
 ]
@@ -1408,7 +1394,7 @@
     columns: (auto, auto),
     column-gutter: 18pt,
     row-gutter: 8pt,
-    image("img/bublik.jpg", height: 9cm), image("img/sweet-p.jpg", height: 9cm),
+    image("img/IMG_4820.jpeg", width: 11.53846cm, height: 9cm, fit: "cover"), image("img/sweet-p.jpg", height: 9cm),
     text(size: 20pt, fill: navy)[*Mr. Bublik*, the 4th teammate],
     text(size: 20pt, fill: navy)[*Sweet P*, the newest addition],
   )
@@ -1425,115 +1411,116 @@
   #columns(2, gutter: 20pt, bibliography("refs.yml", title: none, style: "ieee"))
 ]
 
-// ---- backup (after the references): Farnsworth savings for three options -----------
+// ---- backup (after the references): every Farnsworth option as a swarm -------------
 // Left out unless compiled with `--input backup=true`, and in touying's appendix either way,
 // so it never adds to the "n / total" slide count.
 
 #show: appendix
 
 #if sys.inputs.at("backup", default: "false") == "true" [
-  #s([Backup: Farnsworth savings for three options], stop: 4, config: config-store(footer-right: [Backup]))[
-    #let opts = (
-      (15, [Heat pump boiler], green),
-      (55, [Package 2], c-blue),
-      (21, [Air-handler recovery], c-orange),
-    )
-    #let lenses = (
-      ("financial", [Owner]),
-      ("societal", [Society]),
-    )
-    #let xs = range(lenses.len())
-    #let swatch(c, t) = (
-      box(
-        baseline: 1pt,
-        rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
-      )
-        + h(4pt)
-        + t
+  #s([Backup: every Farnsworth option's 20-year cost], stop: 4, config: config-store(footer-right: [Backup]))[
+    #let x0 = 1.8
+    #let x1 = 8.5
+    #let chart-w = 21.5 // cm
+    #let chart-h = 5.8 // cm
+    #let y-lim = (-0.6, 1.75)
+    #let cm-per-x = chart-w / (x1 - x0)
+    #let cm-per-y = chart-h / (y-lim.at(1) - y-lim.at(0))
+    #let dot = 0.36 // cm, a little more than the 10pt markers so they don't touch
+    #let rows = (("financial", 1, [Owner]), ("societal", 0, [Society]))
+    // one entry per option on the chart: (x in $M, y, meets the limit, no retrofit, upgrade id)
+    #let pts = {
+      rows
+        .map(((who, row, _)) => {
+          let opts = case-results
+            .filter(r => r.perspective == who)
+            .map(r => (
+              float(r.global_cost_mid_usd) / 1e6,
+              r.meets_standard_at_start == "true",
+              r.upgrade_id == "0",
+              r.upgrade_id,
+            ))
+            .filter(((x, ..)) => x <= x1)
+            .sorted(key: ((x, ..)) => x)
+          let dy = swarm-offsets(opts.map(((x, ..)) => (x - x0) * cm-per-x), dot, dot / 3)
+          opts.zip(dy).map((((x, ok, base, id), d)) => (x, row + d / cm-per-y, ok, base, who + "/" + id))
+        })
+        .flatten()
+        .chunks(5)
+    }
+    #let pick(f) = {
+      let sel = pts.filter(f)
+      (sel.map(p => p.at(0)), sel.map(p => p.at(1)))
+    }
+    // where an option's dot sits in a row (x past the axis for off-scale options)
+    #let dot-at(who, r) = {
+      let p = pts.find(p => p.at(4) == who + "/" + r.upgrade_id)
+      if p == none { (x1, rows.find(((w, ..)) => w == who).at(1)) } else { (p.at(0), p.at(1)) }
+    }
+    // one label, with a leader line to its dot in each row; lines go under the dots and label
+    #let leaders(at, ends) = ends.map(((ex, ey)) => lq.plot(
+      (at.at(0), ex),
+      (at.at(1), ey),
+      mark: none,
+      stroke: 0.7pt + ink-2,
+    ))
+    #let label(at, fill, body, weight: "regular") = lq.place(..at, align: center + horizon, box(
+      fill: white,
+      inset: (x: 3pt, y: 2pt),
+      align(center, text(size: 11.5pt, fill: fill, weight: weight, body)),
+    ))
+    #let both(f) = rows.map(((who, ..)) => dot-at(who, f(who)))
+    #let hp = both(case-cheapest)
+    #let vrf = both(case-priciest-compliant)
+    #let geo = both(case-priciest)
+    #let hp-at = (hp.at(0).at(0) - 0.5, 0.5)
+    #let vrf-at = ((vrf.at(0).at(0) + vrf.at(1).at(0)) / 2 - 0.3, 0.5)
+    #let geo-at = (x1 - 0.65, 0.5)
+    #let legend-dot(fill, stroke, label) = (
+      box(baseline: 1pt, circle(radius: 4.5pt, fill: fill, stroke: stroke)) + h(4pt) + label
     )
 
-    #grid(
-      columns: (1.35fr, 1fr),
-      column-gutter: 20pt,
-      figure(
-        {
-          align(center, text(
-            size: 11pt,
-            opts.map(((_, name, color)) => swatch(color, name)).join(h(10pt)),
-          ))
-          v(-2pt)
-          chart(lq.diagram(
-            width: 13cm,
-            height: 5.4cm,
-            xlim: (-0.6, 1.6),
-            ylim: (0, 1450),
-            ylabel: [Savings vs. no retrofit (\$ thousands)],
-            xaxis: (
-              ticks: xs.zip(lenses.map(l => l.at(1))),
-              subticks: none,
-            ),
-            yaxis: (subticks: none, exponent: 0),
-            grid: none,
-            ..opts
-              .enumerate()
-              .map(((j, (id, name, color))) => {
-                let vals = lenses.map(l => {
-                  let r = case-results.find(r => r.upgrade_id == str(id) and r.perspective == l.at(0))
-                  float(r.savings_vs_no_upgrade_usd) / 1000
-                })
-                (
-                  lq.bar(
-                    xs,
-                    vals,
-                    offset: (j - 1) * 0.25,
-                    width: 0.23,
-                    fill: color,
-                    stroke: none,
-                  ),
-                  ..xs.map(i => lq.place(
-                    i + (j - 1) * 0.25,
-                    vals.at(i),
-                    align: bottom,
-                    pad(y: 3pt, text(size: 11pt, fill: ink)[
-                      #calc.round(vals.at(i))k
-                    ]),
-                  )),
-                )
-              })
-              .flatten(),
-            lq.hlines(0, stroke: 1.2pt + ink),
-          ))
-        },
-        caption: [
-          24–32 Farnsworth St: discounted savings over 2027–2046 compared with no retrofit, at baseline
-          energy prices and mid installation costs.
-        ],
-      ),
-      {
-        set text(size: 14.5pt)
-        v(10pt)
-        list(
-          [*Heat pump boiler with electric backup:* cheapest from both perspectives.],
-          [Approximately *\$515k* in installation costs.],
-          [*55.7% reduction* in projected 2030 emissions, bringing intensity from 4.55 to 2.02 kg CO#sub[2]e/ft².],
-          [Meets the 2030 emissions limit of 3.2.],
-        )
-      },
+    #align(center, text(size: 13pt)[
+      #legend-dot(c-blue, none, [Meets the 2030 limit]) #h(18pt)
+      #legend-dot(c-gray, none, [Over the limit]) #h(18pt)
+      #legend-dot(white, 1.5pt + ink, [No retrofit])
+    ])
+    #v(-4pt)
+    #figure(
+      chart(lq.diagram(
+        width: chart-w * 1cm,
+        height: chart-h * 1cm,
+        xlim: (x0, x1),
+        ylim: y-lim,
+        xlabel: [20-year cost, 2027–2046 (2025 dollars, discounted)],
+        xaxis: (ticks: range(2, 9).map(t => (t, [\$#(t)M])), subticks: none),
+        yaxis: (ticks: rows.map(((_, row, label)) => (row, text(size: 14pt, weight: "bold")[#label])), subticks: none),
+        grid: none,
+        lq.hlines(..rows.map(((_, row, _)) => row), stroke: 0.6pt + rule),
+        ..leaders(hp-at, hp),
+        ..leaders(vrf-at, vrf),
+        ..leaders(geo-at, geo),
+        lq.plot(..pick(p => not p.at(3) and not p.at(2)), stroke: none, mark: "o", mark-size: 10pt, color: c-gray),
+        lq.plot(..pick(p => p.at(2)), stroke: none, mark: "o", mark-size: 10pt, color: c-blue),
+        // no retrofit as a ring: a dark dot with a smaller white one on top
+        lq.plot(..pick(p => p.at(3)), stroke: none, mark: "o", mark-size: 10pt, color: ink),
+        lq.plot(..pick(p => p.at(3)), stroke: none, mark: "o", mark-size: 6.5pt, color: white),
+        label(hp-at, c-blue, weight: "bold")[Heat pump boiler \ (cheapest)],
+        label(vrf-at, c-blue)[Variable refrigerant flow \ (priciest compliant)],
+        label(geo-at, ink-2)[Geothermal \ (priciest, off scale)],
+      )),
+      caption: [Every option's 20-year cost at 24–32 Farnsworth St; projected grid, mid prices and installation costs.],
     )
-    #v(12pt)
-    #takeaway[
-      At Farnsworth, the same retrofit minimizes owner and societal costs while meeting the 2030 emissions limit.
-    ]
+    #v(1fr)
+    #takeaway[At Farnsworth, the owner's cheapest option is also society's, and it meets the 2030 limit.]
   ]
   #speaker-note[
-    [ZW] Let's return to our example building at Farnsworth Street.
+    [ZW] (Backup, for questions about the other options.) Each dot is one option's 20-year cost, so further right costs more, with the owner on top and society below. Blue meets the 2030 limit, gray doesn't, and the open circle is doing nothing.
 
-    With our updated methodology, the cheapest option from both the owner's and society's perspectives is a heat pump boiler with electric backup.
+    Many options land near doing nothing, and insulation, solar and lighting don't get Farnsworth under the limit. In both views the cheapest is a heat pump boiler with electric backup: about 515 thousand dollars to install, saving the owner 261 thousand over 20 years and society about 1.26 million, while cutting projected 2030 emissions by 56 percent.
 
-    Although installation costs approximately 515 thousand dollars, the retrofit saves the owner 261 thousand dollars over 20 years compared with doing nothing. When we account for societal costs, those savings increase to approximately 1.26 million dollars.
+    Compliance isn't automatically cheap, though. The priciest compliant option, variable refrigerant flow heat pumps, costs the owner #musd(case-priciest-compliant("financial")), more than twice the heat pump boiler's #musd(case-cheapest("financial")). Geothermal is off the chart.
 
-    The retrofit also reduces projected 2030 emissions by nearly 56 percent, bringing the building comfortably below the 2030 emissions limit.
-
-    In this case, the financial and environmental objectives align. But as we'll see across our entire portfolio of office buildings, that isn't always the case.
+    Here, owner and society line up. Across the portfolio, they often don't.
   ]
 ]
