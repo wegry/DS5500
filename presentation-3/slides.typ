@@ -4,6 +4,7 @@
 //
 // Build (from the repo root; --root lets the deck read dbt/ outputs and seeds):
 //   PDF : typst compile --root . presentation-3/slides.typ presentation-3/slides.pdf
+//         (add `--input backup=true` to include the backup slide after the references)
 //   PPTX: uvx --from touying touying compile --root . --format pptx \
 //           presentation-3/slides.typ --output presentation-3/slides.pptx
 // Refresh the numbers first with `uv run python presentation-3/make_data.py`.
@@ -115,7 +116,7 @@
 )
 
 // A content slide: progress strip, a title that states the point, then the body.
-#let s(title, stop: none, body) = slide({
+#let s(title, stop: none, config: (:), body) = slide(config: config, {
   if stop != none { progress(stop) } else { v(17pt) }
   v(4pt)
   text(size: 25pt, weight: "bold", fill: navy, title)
@@ -1139,105 +1140,68 @@
 
 // ---- 13: Monte Carlo -------------------------------------------------------
 
-#s([Most retrofit recommendations are robust to uncertainty], stop: 5)[
-
+#s([Within tested ranges, our pick stays near the cheapest], stop: 5)[
+  // From dbt/analysis_outputs/monte_carlo_20yr (projected scenario, 5,000 draws, 81 offices):
+  // building_summary.csv's probability_original_stays_cheapest and mean_regret_usd, the latter
+  // as a share of the pick's mean_global_cost_usd in option_summary.csv.
   #let stability-bar(label, pct, color) = {
     grid(
       columns: (1fr, auto),
       align: horizon,
       text(size: 14pt)[#label],
-      text(
-        size: 25pt,
-        weight: "bold",
-        fill: color,
-      )[#pct%],
+      text(size: 22pt, weight: "bold", fill: color)[#pct%],
     )
-    v(5pt)
-    box(width: 100%)[
-      #rect(
-        width: 100%,
-        height: 24pt,
-        radius: 2pt,
-        fill: rgb("#eaeaea"),
-        stroke: none,
-      )
-      #place(top + left)[
-        #rect(
-          width: pct / 100 * 100%,
-          height: 24pt,
-          radius: 2pt,
-          fill: color,
-          stroke: none,
-        )
-      ]
-    ]
+    v(2pt)
+    box(width: 100%, {
+      rect(width: 100%, height: 14pt, radius: 2pt, fill: rgb("#eaeaea"), stroke: none)
+      place(top + left, rect(width: pct / 100 * 100%, height: 14pt, radius: 2pt, fill: color, stroke: none))
+    })
   }
 
   #grid(
-    columns: (1fr, 1.5fr),
+    columns: (1.15fr, 1fr),
     column-gutter: 25pt,
     {
-      text(size: 17pt, weight: "bold", fill: navy)[
-        What if our assumptions change?
-      ]
-      v(8pt)
-
-      set text(size: 14.5pt)
-      list(
-        [Installation costs],
-        [Future energy prices],
-        [Discount rates],
-        [Retrofit performance],
+      text(size: 16pt, weight: "bold", fill: navy)[What we varied, 5,000 draws per office]
+      v(6pt)
+      set text(size: 13pt)
+      table(
+        columns: (auto, 1fr),
+        align: (left, left),
+        inset: (x: 6pt, y: 4pt),
+        stroke: none,
+        table.hline(stroke: 0.8pt),
+        table.header([*Input*], [*Range drawn from*]),
+        table.hline(stroke: 0.5pt),
+        [*Installation costs*], [BTB low–high range, per technology],
+        [*Energy prices*], [Low–high range; all fuels move together],
+        [*Discount rates*], [Assumed: 5–9% owner, 1–3% society],
+        [*Retrofit performance*], [Leave-one-out errors between simulations],
+        table.hline(stroke: 0.8pt),
       )
-
-      v(12pt)
-      text(size: 36pt, weight: "bold", fill: navy)[5,000]
-      linebreak()
-      text(size: 15pt)[Monte Carlo draws per office]
-
-      v(8pt)
-      text(size: 12pt, fill: ink-2)[
-        Recalculate the cheapest option under different combinations of assumptions.
-      ]
+      v(4pt)
+      text(size: 13pt, fill: ink-2)[*Held fixed:* the ACP, BERDO's limits, rebates, and how real buildings respond.]
     },
     {
-      text(size: 17pt, weight: "bold", fill: navy)[
-        How often does the recommendation remain cheapest?
-      ]
-
-      v(12pt)
-      stability-bar([Owner's perspective], 75.0, c-blue)
-
-      v(12pt)
-      stability-bar([Society's perspective], 80.2, green-edge)
-
-      v(6pt)
-      text(size: 11pt, fill: muted)[
-        Average recommendation stability across 81 offices under projected conditions.
-      ]
-
-      v(6pt)
-      text(size: 13pt)[
-        Stability is below 50% for 12 offices (owner) and 7 offices (society).
-      ]
+      text(size: 16pt, weight: "bold", fill: navy)[Draws where our pick stays cheapest]
+      v(4pt)
+      stability-bar([Owner], 75, c-blue)
+      v(4pt)
+      stability-bar([Society], 80, green-edge)
+      v(8pt)
+      text(size: 13pt)[When it doesn't, the winner is close: keeping our pick costs *0.4%* more over 20 years on average (owner), at most *2%* for any office.]
     },
   )
 
   #v(1fr)
-  #takeaway[
-    Our recommendations are generally robust, but some buildings require closer individual evaluation.
-  ]
+  #takeaway[This tests the ranges we chose, not the model: it cannot catch errors those ranges leave out.]
 ]
 #speaker-note[
-  [??] Of course, our recommendations depend on assumptions about the future, and those assumptions come with uncertainty.
+  [??] Our costs rest on assumptions, so we reran each office 5,000 times. Installation costs and energy prices come from their published low-to-high ranges, discount rates from ranges we assumed, and retrofit performance from our leave-one-out errors.
 
-  To account for this, we conducted a Monte Carlo analysis with 5,000 draws per office, varying installation costs, energy prices, discount rates, and estimated retrofit performance.
+  Our pick stays cheapest in 75 percent of draws for owners and 80 percent for society. When it doesn't, it's usually losing to a near-tie: on average, keeping our pick costs owners less than half a percent more over 20 years, and at most about 2 percent for any office.
 
-  For each draw, we recalculate the costs and identify the cheapest option. We then measure how often our original recommendation remains the cheapest.
-
-  On average, the original recommendation remains optimal in 75 percent of draws from the owner's perspective and 80 percent from society's perspective.
-
-  However, there are buildings where the original recommendation remains optimal less than half the time. Our results are therefore generally robust, but some buildings would benefit from a more detailed individual assessment before making an investment decision.
+  This only tests the ranges we chose. All fuel prices move together, so it doesn't capture electricity getting pricier relative to gas. The performance errors come from simulations, not real buildings. And it holds the ACP and BERDO's limits fixed.
 ]
 
 // ---- 14. Conclusion --------------------------------------------------------
@@ -1259,10 +1223,6 @@
         What we learned
       ]
       v(10pt)
-      point(
-        [Data science adds value],
-        [Matching similar buildings measurably improves retrofit predictions in our validation.],
-      )
       point(
         [Decarbonization can pay off],
         [Retrofits offer substantial long-term financial and societal savings.],
@@ -1293,19 +1253,15 @@
   )
   #v(1fr)
   #takeaway[
-    Our framework turns building data into actionable decarbonization investment decisions.
+    Most offices over the limit have a compliant retrofit, but at today's ACP fewer than half of their owners would choose it.
   ]
 ]
 #speaker-note[
-  [KT] To conclude, our results demonstrate how data science can support practical decarbonization decisions.
-
-  We've shown that matching similar buildings improves our retrofit predictions, that reducing emissions can generate substantial long-term savings, and that existing financial incentives do not always align the interests of building owners with those of society.
+  [KT] To conclude: reducing emissions can generate substantial long-term savings, but owners' financial interests don't always line up with society's. Most offices over the limit have a compliant retrofit, yet at today's ACP fewer than half of their owners would choose it.
 
   The most valuable extension would be validating against real retrofits, followed by better matching for unusual buildings, more retrofit options, and investment constraints.
 
-  Ultimately, our data science challenge was estimating retrofit impacts on real buildings using simulated data. Our domain challenge was identifying investments that balance costs and BERDO compliance.
-
-  By connecting the two, we've developed a framework that turns data into practical decarbonization decisions.
+  Our data science challenge was estimating retrofit impacts on real buildings using simulated data. Our domain challenge was identifying investments that balance costs and BERDO compliance.
 ]
 
 // ---- limitations (Report 2, Limitations) ----------------------------------------
@@ -1393,107 +1349,113 @@
 ]
 
 // ---- backup (after the references): Farnsworth savings for three options -----------
+// Left out unless compiled with `--input backup=true`, and in touying's appendix either way,
+// so it never adds to the "n / total" slide count.
 
-#s([Backup: Farnsworth savings for three options], stop: 4)[
-  #let opts = (
-    (15, [Heat pump boiler], green),
-    (55, [Package 2], c-blue),
-    (21, [Air-handler recovery], c-orange),
-  )
-  #let lenses = (
-    ("financial", [Owner]),
-    ("societal", [Society]),
-  )
-  #let xs = range(lenses.len())
-  #let swatch(c, t) = box(
-    baseline: 1pt,
-    rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
-  ) + h(4pt) + t
+#show: appendix
 
-  #grid(
-    columns: (1.35fr, 1fr),
-    column-gutter: 20pt,
-    figure(
-      {
-        align(center, text(
-          size: 11pt,
-          opts.map(((_, name, color)) => swatch(color, name))
-            .join(h(10pt)),
-        ))
-        v(-2pt)
-        chart(lq.diagram(
-          width: 13cm,
-          height: 5.4cm,
-          xlim: (-0.6, 1.6),
-          ylim: (0, 1450),
-          ylabel: [Savings vs. no retrofit (\$ thousands)],
-          xaxis: (
-            ticks: xs.zip(lenses.map(l => l.at(1))),
-            subticks: none,
-          ),
-          yaxis: (subticks: none, exponent: 0),
-          grid: none,
-          ..opts
-            .enumerate()
-            .map(((j, (id, name, color))) => {
-              let vals = lenses.map(l => {
-                let r = case-results.find(r =>
-                  r.upgrade_id == str(id)
-                  and r.perspective == l.at(0)
+#if sys.inputs.at("backup", default: "false") == "true" [
+  #s([Backup: Farnsworth savings for three options], stop: 4, config: config-store(footer-right: [Backup]))[
+    #let opts = (
+      (15, [Heat pump boiler], green),
+      (55, [Package 2], c-blue),
+      (21, [Air-handler recovery], c-orange),
+    )
+    #let lenses = (
+      ("financial", [Owner]),
+      ("societal", [Society]),
+    )
+    #let xs = range(lenses.len())
+    #let swatch(c, t) = box(
+      baseline: 1pt,
+      rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
+    ) + h(4pt) + t
+
+    #grid(
+      columns: (1.35fr, 1fr),
+      column-gutter: 20pt,
+      figure(
+        {
+          align(center, text(
+            size: 11pt,
+            opts.map(((_, name, color)) => swatch(color, name))
+              .join(h(10pt)),
+          ))
+          v(-2pt)
+          chart(lq.diagram(
+            width: 13cm,
+            height: 5.4cm,
+            xlim: (-0.6, 1.6),
+            ylim: (0, 1450),
+            ylabel: [Savings vs. no retrofit (\$ thousands)],
+            xaxis: (
+              ticks: xs.zip(lenses.map(l => l.at(1))),
+              subticks: none,
+            ),
+            yaxis: (subticks: none, exponent: 0),
+            grid: none,
+            ..opts
+              .enumerate()
+              .map(((j, (id, name, color))) => {
+                let vals = lenses.map(l => {
+                  let r = case-results.find(r =>
+                    r.upgrade_id == str(id)
+                    and r.perspective == l.at(0)
+                  )
+                  float(r.savings_vs_no_upgrade_usd) / 1000
+                })
+                (
+                  lq.bar(
+                    xs, vals,
+                    offset: (j - 1) * 0.25,
+                    width: 0.23,
+                    fill: color,
+                    stroke: none,
+                  ),
+                  ..xs.map(i => lq.place(
+                    i + (j - 1) * 0.25,
+                    vals.at(i),
+                    align: bottom,
+                    pad(y: 3pt, text(size: 11pt, fill: ink)[
+                      #calc.round(vals.at(i))k
+                    ]),
+                  )),
                 )
-                float(r.savings_vs_no_upgrade_usd) / 1000
               })
-              (
-                lq.bar(
-                  xs, vals,
-                  offset: (j - 1) * 0.25,
-                  width: 0.23,
-                  fill: color,
-                  stroke: none,
-                ),
-                ..xs.map(i => lq.place(
-                  i + (j - 1) * 0.25,
-                  vals.at(i),
-                  align: bottom,
-                  pad(y: 3pt, text(size: 11pt, fill: ink)[
-                    #calc.round(vals.at(i))k
-                  ]),
-                )),
-              )
-            })
-            .flatten(),
-          lq.hlines(0, stroke: 1.2pt + ink),
-        ))
+              .flatten(),
+            lq.hlines(0, stroke: 1.2pt + ink),
+          ))
+        },
+        caption: [
+          24–32 Farnsworth St: discounted savings over 2027–2046 compared with no retrofit, at baseline
+          energy prices and mid installation costs.
+        ],
+      ),
+      {
+        set text(size: 14.5pt)
+        v(10pt)
+        list(
+          [*Heat pump boiler with electric backup:* cheapest from both perspectives.],
+          [Approximately *\$515k* in installation costs.],
+          [*55.7% reduction* in projected 2030 emissions, bringing intensity from 4.55 to 2.02 kg CO#sub[2]e/ft².],
+          [Meets the 2030 emissions limit of 3.2.],
+        )
       },
-      caption: [
-        24–32 Farnsworth St: discounted savings over 2027–2046 compared with no retrofit, at baseline
-        energy prices and mid installation costs.
-      ],
-    ),
-    {
-      set text(size: 14.5pt)
-      v(10pt)
-      list(
-        [*Heat pump boiler with electric backup:* cheapest from both perspectives.],
-        [Approximately *\$515k* in installation costs.],
-        [*55.7% reduction* in projected 2030 emissions, bringing intensity from 4.55 to 2.02 kg CO#sub[2]e/ft².],
-        [Meets the 2030 emissions limit of 3.2.],
-      )
-    },
-  )
-  #v(12pt)
-  #takeaway[
-    At Farnsworth, the same retrofit minimizes owner and societal costs while meeting the 2030 emissions limit.
+    )
+    #v(12pt)
+    #takeaway[
+      At Farnsworth, the same retrofit minimizes owner and societal costs while meeting the 2030 emissions limit.
+    ]
   ]
-]
-#speaker-note[
-  [ZW] Let's return to our example building at Farnsworth Street.
+  #speaker-note[
+    [ZW] Let's return to our example building at Farnsworth Street.
 
-  With our updated methodology, the cheapest option from both the owner's and society's perspectives is a heat pump boiler with electric backup.
+    With our updated methodology, the cheapest option from both the owner's and society's perspectives is a heat pump boiler with electric backup.
 
-  Although installation costs approximately 515 thousand dollars, the retrofit saves the owner 261 thousand dollars over 20 years compared with doing nothing. When we account for societal costs, those savings increase to approximately 1.26 million dollars.
+    Although installation costs approximately 515 thousand dollars, the retrofit saves the owner 261 thousand dollars over 20 years compared with doing nothing. When we account for societal costs, those savings increase to approximately 1.26 million dollars.
 
-  The retrofit also reduces projected 2030 emissions by nearly 56 percent, bringing the building comfortably below the 2030 emissions limit.
+    The retrofit also reduces projected 2030 emissions by nearly 56 percent, bringing the building comfortably below the 2030 emissions limit.
 
-  In this case, the financial and environmental objectives align. But as we'll see across our entire portfolio of office buildings, that isn't always the case.
+    In this case, the financial and environmental objectives align. But as we'll see across our entire portfolio of office buildings, that isn't always the case.
+  ]
 ]
