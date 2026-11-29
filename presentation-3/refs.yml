@@ -132,3 +132,31 @@ bos-listing:
   url:
     value: https://www.bostonofficespaces.com/properties/24-farnsworth-street/
     date: 2026-11-01
+
+boston-buildings:
+  type: repository
+  author: City of Boston Planning Department
+  title: Boston Buildings with Roof Breaks
+  date: 2025-09-29
+  url:
+    value: https://data.boston.gov/dataset/boston-buildings-with-roof-breaks
+    date: 2026-11-20
+
+boston-parcels:
+  type: repository
+  author: City of Boston
+  title: Parcels (2025)
+  date: 2025-09-04
+  url:
+    value: https://data.boston.gov/dataset/parcels-2025
+    date: 2026-11-20
+
+bea-deflator:
+  type: repository
+  author: U.S. Bureau of Economic Analysis
+  title: "Gross Domestic Product: Implicit Price Deflator (A191RD3A086NBEA)"
+  publisher: Federal Reserve Bank of St. Louis (FRED)
+  date: 2026-09-30
+  url:
+    value: https://fred.stlouisfed.org/series/A191RD3A086NBEA
+    date: 2026-11-22
