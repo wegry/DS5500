@@ -168,9 +168,9 @@
   text(size: 13pt, fill: muted)[github.com/wegry/DS5500]
 })
 #speaker-note[
-  [KL] Our project is about a decision that many Boston building owners will have to make in the coming years: should they spend money upgrading their buildings, or is it cheaper to keep paying the city for excess emissions? We want to help owners choose the most cost-effective response to Boston's emissions rules: a retrofit or the ACP. And the cheapest option might not actually cut emissions enough to meet the standard.
+  [KL] Our project is about a decision many Boston building owners face in the next few years: spend money upgrading their buildings, or keep paying the city for excess emissions? And the cheapest choice might not cut emissions enough to meet the standard.
 
-  Before we can compare upgrades, we need to know what those upgrades would do to a building's energy and emissions. So our work is to estimate those outcomes first, and then use them to compare financial decisions.
+  Before we can compare those choices, we have to estimate what an upgrade would do to a real building's energy and emissions. That estimate is our data science problem; the cost comparison is our domain problem.
 ]
 
 // ---- 1b. glossary -----------------------------------------------------------
@@ -390,6 +390,51 @@
 ]
 
 
+// ---- 3b. prior work ---------------------------------------------------------
+
+#s([Earlier studies built their own simulations; ComStock lets us borrow them], stop: 1)[
+  #let work(when, title, body) = block(
+    width: 100%,
+    height: 100%,
+    inset: (left: 10pt, rest: 8pt),
+    stroke: (left: 3pt + navy),
+    {
+      text(size: 12pt, fill: muted, tracking: 0.5pt)[#when]
+      linebreak()
+      text(size: 16pt, weight: "bold", fill: navy)[#title]
+      v(4pt)
+      text(size: 14pt)[#body]
+    },
+  )
+  #v(6pt)
+  #block(height: 7.2cm, grid(
+    columns: (1fr, 1fr, 1fr),
+    column-gutter: 20pt,
+    work(
+      [2012–2018],
+      [Simulate a few typical buildings],
+      [The EU cost-optimal method @eu-cost-optimal and a study of Italian offices @luddeni-office-retrofits model reference buildings themselves, then find each one's cost-optimal retrofits.],
+    ),
+    work(
+      [2016–2023],
+      [Model whole cities],
+      [Urban energy models, including Boston's @reinhart-ubem-review @cerezo-modeling-boston, assign real buildings to archetypes their authors simulate. Studies of performance standards @bergfeld-dc-beps @andrews-bps-decarbonization estimate citywide potential, not each owner's choice.],
+    ),
+    work(
+      [2021 →],
+      [ComStock],
+      [A national lab's simulations of U.S. commercial buildings: public since 2021, with retrofits since 2023 @comstock @parker-comstock. The simulation step, ready-made.],
+    ),
+  ))
+  #v(1fr)
+  #takeaway[Our contribution: *match each real BERDO office to ComStock* instead of simulating it, then rank its retrofits under an enacted standard.]
+]
+#speaker-note[
+  [ZW] Others have asked similar questions. The EU's cost-optimal method and a study of Italian offices pick retrofits by simulating a handful of typical buildings. Urban energy models, including one of Boston, assign real buildings to archetypes their authors simulate themselves. Studies of performance standards in D.C. and other U.S. cities estimate citywide potential rather than each owner's choice.
+
+  Most of that work predates ComStock, which has been public only since 2021, with retrofits since 2023. It gives us the simulations for free, so our contribution is matching each real Boston office to them and ranking its options under BERDO.
+]
+
 // ---- 4. three datasets used ---------------------------------------
 
 // One column per question the estimate answers: its sources, then what they contribute.
@@ -467,17 +512,17 @@
   #takeaway[Not a database join: *retrofit effects transfer by matching, costs by component mapping.*]
 ]
 #speaker-note[
-  [KT] So, how do we estimate the impact of a retrofit that hasn't happened yet? Every estimate has to answer four questions, and each one needs different data.
+  [KT] So how do we estimate the impact of a retrofit that hasn't happened yet? Every estimate answers four questions, each with different data.
 
-  First, what is the building? BERDO gives us real-world information about Boston buildings, including their size, energy consumption, and reported emissions. BERDO doesn't report how many stories a building has, so we estimate that from the City of Boston's building footprints and roof heights.
+  What is the building? BERDO reports its size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
 
-  Second, what would a retrofit do? ComStock, developed by the National Laboratory of the Rockies, simulates how different upgrades change a building's energy use. We match each real building to similar simulated ones to borrow those effects.
+  What would a retrofit do? ComStock simulates how upgrades change energy use, and we match each real building to similar simulated ones to borrow those effects.
 
-  Third, what would it cost? The Buildings Technology Baseline, or BTB, provides installed costs and lifetimes for building technologies, which we convert to 2025 dollars.
+  What would it cost? The Buildings Technology Baseline gives installed costs and lifetimes, which we convert to 2025 dollars.
 
-  Fourth, what does the future hold? BERDO's projected grid emissions factor sets how the city will count electricity emissions, Cambium does the same from society's view, the Annual Energy Outlook gives energy prices, and the EPA's social cost of carbon values emissions.
+  What does the future hold? Grid emissions factors from BERDO and Cambium, energy prices from the Annual Energy Outlook, and the EPA's social cost of carbon.
 
-  Together, these give us one row per building and retrofit option. The next challenge is figuring out how to match those buildings with the appropriate simulations.
+  Together, that's one row per building and retrofit option, and the matching is what links them.
 ]
 
 // ---- 5. matching ------------------------------------------------------------
@@ -543,6 +588,8 @@
 #speaker-note[
   [KL] Here's how we make those predictions. We match each real BERDO office to simulated ComStock offices that look similar in size, energy use per square foot, fuel mix, and number of stories. We also make sure they have the same district-energy use status.
 
+  We compare size, energy use and stories as log ratios because what matters is relative difference: a 50,000 versus 100,000 square foot building is as far apart as 500,000 versus a million. The absolute value makes half the size and double the size count the same, and it puts all three on one unit-free scale next to the fuel-mix term, which runs from zero to one.
+
   We keep the twenty closest matches and give more weight to the ones that are most similar. Then we look at how an upgrade changes energy use in those simulations. For example, heat pumps might reduce gas use but increase electricity use.
 
   We combine the changes for each fuel across the matches and apply them to the real building's reported emissions. So we're not copying a simulated building's final result. We're borrowing the estimated change to predict what might happen to the real building.
@@ -607,82 +654,31 @@
   #takeaway[Matching measurably helps. But this is error *between simulations*, not against real retrofits.]
 ]
 #speaker-note[
-  [ZW] To evaluate our matching methodology, we hide each of the 618 simulated Boston offices in turn and treat it as if it were a real building. We predict its emissions reduction for each of the 23 retrofit options and compare our predictions with ComStock's known results.
+  [ZW] To test the matching, we hide each of the 618 simulated Boston offices in turn, treat it as a real building, predict its emissions reduction for all 23 retrofits, and compare with ComStock's known results.
 
-  The graph shows how prediction error changes as we increase the number of neighbors. With 20 neighbors, our average error is 6.65 percentage points, approximately 12 percent lower than if we didn't match buildings at all. Beyond 20 neighbors, there is little additional improvement.
+  With 20 neighbors, the average error is 6.65 percentage points, about 12 percent lower than without matching, and more neighbors add little.
 
-  More importantly, matching helps us answer our original domain question. For simulated buildings above the emissions limit, we correctly identify whether a compliant retrofit exists almost 89 percent of the time, compared with 77 percent without matching.
+  More importantly, for simulated buildings over the limit, we correctly identify whether a compliant retrofit exists almost 89 percent of the time, versus 77 percent without matching.
 
-  The important caveat is that these tests are conducted on simulated buildings. Without observed real-world retrofit outcomes, we cannot yet establish how accurate our predictions are for actual Boston offices.
-]
-
-// ---- 7. the five-year decision rule ----------------------------------------
-
-#s([The cheapest retrofit is not always enough to meet the emissions limit], stop: 3)[
-  #set text(size: 15pt)
-  #grid(
-    columns: (auto, 1fr),
-    column-gutter: 20pt,
-    row-gutter: 9pt,
-    align: (left + horizon, left + horizon),
-
-    text(size: 13pt, weight: "bold", fill: navy)[OPTIONS],
-    [23 retrofit options + no retrofit = *24 alternatives*],
-
-    text(size: 13pt, weight: "bold", fill: navy)[EQUIPMENT],
-    [Installation, replacement and remaining equipment value],
-
-    text(size: 13pt, weight: "bold", fill: navy)[ENERGY],
-    [Projected annual electricity and fuel bills],
-
-    text(size: 13pt, weight: "bold", fill: navy)[EMISSIONS],
-    [Compliance payments or societal climate damages],
-
-    text(size: 13pt, weight: "bold", fill: navy)[HORIZON],
-    [20 years (2027–2046)],
-  )
-  #v(12pt)
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 20pt,
-    block(
-      inset: 10pt,
-      radius: 4pt,
-      stroke: (left: 4pt + c-orange),
-      [*Cheapest overall:* lowest total cost, regardless of emissions.],
-    ),
-    block(
-      inset: 10pt,
-      radius: 4pt,
-      stroke: (left: 4pt + c-blue),
-      [*Cheapest under the limit:* lowest total cost while meeting the 2030 emissions standard.],
-    ),
-  )
-  #v(1fr)
-  #takeaway[We evaluate both economic attractiveness and environmental performance.]
-]
-#speaker-note[
-  [KT] Now that we can estimate the impact of different retrofits, the next question is which option a building owner should choose.
-
-  For each building, we evaluate 24 alternatives, including 23 retrofit options and the option of doing nothing.
-
-  We compare their total costs over a 20-year period, accounting for equipment costs, projected energy bills, and emissions-related costs.
-
-  We then identify two outcomes: the cheapest option overall and the cheapest option that actually brings the building under the 2030 emissions limit.
-
-  However, the definition of cost depends on whose perspective we take. A decision that minimizes costs for a building owner may not necessarily minimize costs for society.
+  The caveat: these are simulated buildings. Without observed retrofits, we can't say how accurate this is for real Boston offices.
 ]
 
 // ---- 8. the 20-year method, owner vs society --------------------------------
 
 #s([Emissions have different costs for owners and society], stop: 3)[
   #set text(size: 14pt)
-  #align(center, block(inset: 6pt, radius: 6pt, stroke: 0.6pt + rule, text(size: 15pt)[
-    $
-      "Cost" = underbrace(C_"equipment", "install + replace" \ "− value left at yr 20")
-      + sum_(t=1)^(20) (overbrace(E_t, "energy bills" \ "in year" t) + overbrace(P_t, "emissions cost" \ "in year" t)) / underbrace((1+r)^t, "future dollars" \ "count less")
-    $
-  ]))
+  #grid(
+    columns: (1fr, auto),
+    column-gutter: 18pt,
+    align: (left + horizon, center + horizon),
+    text(size: 15pt)[For each office we rank *24 alternatives* (23 retrofits + no retrofit) by 20-year cost, and keep both the *cheapest overall* and the *cheapest under the 2030 limit*.],
+    block(inset: 6pt, radius: 6pt, stroke: 0.6pt + rule, text(size: 15pt)[
+      $
+        "Cost" = underbrace(C_"equipment", "install + replace" \ "− value left at yr 20")
+        + sum_(t=1)^(20) (overbrace(E_t, "energy bills" \ "in year" t) + overbrace(P_t, "emissions cost" \ "in year" t)) / underbrace((1+r)^t, "future dollars" \ "count less")
+      $
+    ]),
+  )
   #v(2pt)
   #figure(
     table(
@@ -714,15 +710,11 @@
   ]
 ]
 #speaker-note[
-  [ZW] We calculate the total cost of each option over 20 years using the European global cost method. This includes installing and replacing equipment, its remaining value at the end of the period, annual energy bills, and emissions-related costs.
+  [ZW] For each building we compare 24 alternatives, the 23 retrofits and doing nothing, and keep both the cheapest overall and the cheapest that meets the 2030 limit. Total cost over 20 years follows the European global cost method: equipment, minus its value left at the end, plus energy bills and emissions costs, with future dollars discounted.
 
-  The key difference is how we value emissions. Under BERDO, owners pay 234 dollars for every ton above their emissions limit. However, emissions below that limit still cause climate damage.
+  The key difference is how we value emissions. Owners pay 234 dollars a ton, but only above their limit. Emissions below it still do damage, so for society we use the EPA's social cost of carbon, 281 dollars a ton in 2025 dollars, on all emissions. We leave the ACP out of society's cost, since it's money moving from the owner to the city.
 
-  To account for this, we use the social cost of carbon, which estimates the economic damage caused by emitting an additional ton. This includes impacts on human health, agriculture, infrastructure and the wider economy. Using the EPA's 2023 estimate, adjusted for inflation, we value these damages at 281 dollars per ton.
-
-  We exclude compliance payments from society's costs because they represent money moving from the owner to the city, rather than an additional cost to society as a whole.
-
-  These two perspectives can therefore lead to very different retrofit recommendations.
+  So the two views can recommend very different retrofits.
 ]
 
 // ---- 9. answer: BERDO's grid factor and energy prices -------------------------
@@ -818,115 +810,7 @@
   This suggests that BERDO's projected electricity emissions have a much greater impact on compliance outcomes than the energy price scenarios we evaluated.
 ]
 
-// ---- 10. answer: the case --------------------------------------------------
-
-#s([Back to Farnsworth: cutting emissions also minimizes costs], stop: 4)[
-  #let opts = (
-    (15, [Heat pump boiler], green),
-    (55, [Package 2], c-blue),
-    (21, [Air-handler recovery], c-orange),
-  )
-  #let lenses = (
-    ("financial", [Owner]),
-    ("societal", [Society]),
-  )
-  #let xs = range(lenses.len())
-  #let swatch(c, t) = box(
-    baseline: 1pt,
-    rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
-  ) + h(4pt) + t
-
-  #grid(
-    columns: (1.35fr, 1fr),
-    column-gutter: 20pt,
-    figure(
-      {
-        align(center, text(
-          size: 11pt,
-          opts.map(((_, name, color)) => swatch(color, name))
-            .join(h(10pt)),
-        ))
-        v(-2pt)
-        chart(lq.diagram(
-          width: 13cm,
-          height: 5.4cm,
-          xlim: (-0.6, 1.6),
-          ylim: (0, 1450),
-          ylabel: [Savings vs. no retrofit (\$ thousands)],
-          xaxis: (
-            ticks: xs.zip(lenses.map(l => l.at(1))),
-            subticks: none,
-          ),
-          yaxis: (subticks: none, exponent: 0),
-          grid: none,
-          ..opts
-            .enumerate()
-            .map(((j, (id, name, color))) => {
-              let vals = lenses.map(l => {
-                let r = case-results.find(r =>
-                  r.upgrade_id == str(id)
-                  and r.perspective == l.at(0)
-                )
-                float(r.savings_vs_no_upgrade_usd) / 1000
-              })
-              (
-                lq.bar(
-                  xs, vals,
-                  offset: (j - 1) * 0.25,
-                  width: 0.23,
-                  fill: color,
-                  stroke: none,
-                ),
-                ..xs.map(i => lq.place(
-                  i + (j - 1) * 0.25,
-                  vals.at(i),
-                  align: bottom,
-                  pad(y: 3pt, text(size: 11pt, fill: ink)[
-                    #calc.round(vals.at(i))k
-                  ]),
-                )),
-              )
-            })
-            .flatten(),
-          lq.hlines(0, stroke: 1.2pt + ink),
-        ))
-      },
-      caption: [
-        24–32 Farnsworth St: discounted savings over 2027–2046 compared with no retrofit, at baseline
-        energy prices and mid installation costs.
-      ],
-    ),
-    {
-      set text(size: 14.5pt)
-      v(10pt)
-      list(
-        [*Heat pump boiler with electric backup:* cheapest from both perspectives.],
-        [Approximately *\$515k* in installation costs.],
-        [*55.7% reduction* in projected 2030 emissions, bringing intensity from 4.55 to 2.02 kg CO#sub[2]e/ft².],
-        [Meets the 2030 emissions limit of 3.2.],
-      )
-    },
-  )
-  #v(12pt)
-  #takeaway[
-    At Farnsworth, the same retrofit minimizes owner and societal costs while meeting the 2030 emissions limit.
-  ]
-]
-#speaker-note[
-  [ZW] Let's return to our example building at Farnsworth Street.
-
-  With our updated methodology, the cheapest option from both the owner's and society's perspectives is a heat pump boiler with electric backup.
-
-  Although installation costs approximately 515 thousand dollars, the retrofit saves the owner 261 thousand dollars over 20 years compared with doing nothing. When we account for societal costs, those savings increase to approximately 1.26 million dollars.
-
-  The retrofit also reduces projected 2030 emissions by nearly 56 percent, bringing the building comfortably below the 2030 emissions limit.
-
-  In this case, the financial and environmental objectives align. But as we'll see across our entire portfolio of office buildings, that isn't always the case.
-]
-
-// --------- 11. Portfolio-level results -------------------------------------
-
-// ---- 10b. Farnsworth: every option's 20-year cost, as a swarm -----------------------
+// ---- 10. answer: the case, every Farnsworth option's 20-year cost as a swarm -----
 
 // Beeswarm offsets: walk the points in x order and give each the smallest vertical offset
 // (0, then alternating up and down in `step`s) at which its circle of diameter `d` clears
@@ -963,7 +847,7 @@
 }
 #let musd(r) = m2(float(r.global_cost_mid_usd) / 1e6)
 
-#s([Many Farnsworth options cost about the same as doing nothing], stop: 4)[
+#s([Back to Farnsworth: only heat pumps beat doing nothing and meet the limit], stop: 4)[
   #let x0 = 1.8
   #let x1 = 8.5
   #let chart-w = 21.5 // cm
@@ -1038,22 +922,26 @@
       // no retrofit as a ring: a dark dot with a smaller white one on top
       lq.plot(..pick(p => p.at(3)), stroke: none, mark: "o", mark-size: 10pt, color: ink),
       lq.plot(..pick(p => p.at(3)), stroke: none, mark: "o", mark-size: 6.5pt, color: white),
-      label(hp-at, c-blue, weight: "bold")[HP boiler \ (cheapest)],
-      label(vrf-at, c-blue)[VRF with DOAS \ (priciest compliant)],
+      label(hp-at, c-blue, weight: "bold")[Heat pump boiler \ (cheapest)],
+      label(vrf-at, c-blue)[Variable refrigerant flow \ (priciest compliant)],
       label(geo-at, ink-2)[Geothermal \ (priciest, off scale)],
     )),
     caption: [Every option's 20-year cost at 24–32 Farnsworth St; projected grid, mid prices and installation costs.],
   )
   #v(1fr)
-  #takeaway[Only heat pump options are both cheaper than doing nothing and under the limit.]
+  #takeaway[At Farnsworth, the owner's cheapest option is also society's, and it meets the 2030 limit.]
 ]
 #speaker-note[
-  [TBD] This chart shows every option we evaluated for Farnsworth, from the owner's view on top and society's below. Each dot is one option's total cost over 20 years. Blue dots meet the 2030 limit, gray dots don't, and the open circle is doing nothing.
+  [ZW] Back to 24 Farnsworth Street. Each dot is one option's 20-year cost, so further right costs more, with the owner on top and society below. Blue meets the 2030 limit, gray doesn't, and the open circle is doing nothing.
 
-  Most options land close to the cost of doing nothing. Insulation, solar and lighting barely move the total, and none of them gets Farnsworth under the limit. The options that are both cheaper than doing nothing and compliant are all heat pump options, led by the heat pump boiler: #musd(case-cheapest("financial")) over 20 years for the owner, #musd(case-cheapest("societal")) counting society's costs.
+  Many options land near doing nothing, and insulation, solar and lighting don't get Farnsworth under the limit. In both views the cheapest is a heat pump boiler with electric backup: about 515 thousand dollars to install, saving the owner 261 thousand over 20 years and society about 1.26 million, while cutting projected 2030 emissions by 56 percent.
 
-  Meeting the limit can also cost far more. The priciest compliant option, VRF with DOAS, comes to #musd(case-priciest-compliant("financial")) for the owner and #musd(case-priciest-compliant("societal")) for society, more than twice the heat pump boiler. Geothermal is the most expensive overall, at #musd(case-priciest("financial")) and #musd(case-priciest("societal")), so it's off the chart.
+  Compliance isn't automatically cheap, though. The priciest compliant option, variable refrigerant flow heat pumps, costs the owner #musd(case-priciest-compliant("financial")), more than twice the heat pump boiler's #musd(case-cheapest("financial")). Geothermal is off the chart.
+
+  Here, owner and society line up. Across the portfolio, they often don't.
 ]
+
+// ---- 11. Portfolio-level results -------------------------------------
 
 #s([Retrofits save money, but often fall short of compliance], stop: 4)[
 
@@ -1386,7 +1274,7 @@
     },
     {
       text(size: 17pt, weight: "bold", fill: navy)[
-        Limitations and future work
+        Future work
       ]
       v(10pt)
       point(
@@ -1413,7 +1301,7 @@
 
   We've shown that matching similar buildings improves our retrofit predictions, that reducing emissions can generate substantial long-term savings, and that existing financial incentives do not always align the interests of building owners with those of society.
 
-  However, our framework has limitations. Real-world validation remains our priority, alongside improving building compatibility, expanding our retrofit options, and incorporating investment constraints.
+  The most valuable extension would be validating against real retrofits, followed by better matching for unusual buildings, more retrofit options, and investment constraints.
 
   Ultimately, our data science challenge was estimating retrofit impacts on real buildings using simulated data. Our domain challenge was identifying investments that balance costs and BERDO compliance.
 
@@ -1468,17 +1356,13 @@
 #speaker-note[
   [TBD] Before we close, here's what our estimates can't tell us yet.
 
-  Most importantly, we validated against simulations, not real buildings. We have no observed post-retrofit outcomes. Heat pump predictions carry 4 to 15 percentage points of error, and a heat pump is the cheapest compliant option for 51 of the 71 offices that have one.
+  Most importantly, we validated against simulations, not real retrofits. Heat pump predictions carry 4 to 15 points of error, and heat pumps are most of our compliant recommendations.
 
-  Our costs are benchmarks, not quotes. We don't include Mass Save rebates, so heat pump costs are probably overstated, which would tip some offices toward compliance.
+  Our costs are benchmarks, not quotes, and leave out Mass Save rebates, so heat pumps are probably overstated. The match can't see HVAC systems, and stories are estimated. BERDO's grid factors are policy and may be revised.
 
-  The match can't see a building's HVAC system, and our story counts are estimates, missing for 31 offices.
+  BERDO is self-reported: 119 of 416 offices report no emissions, and those look more likely to be over the limit, so our 81 is likely low.
 
-  The grid assumptions are policy choices that may change: BERDO's factors may be revised, and Cambium predates the 2025 changes to federal clean-energy tax credits.
-
-  BERDO is self-reported, and 119 of the 416 offices report no emissions. Estimated from their energy use, more of them are over the limit than the offices we analyzed, so our count of 81 is likely low.
-
-  Finally, the model makes one decision in 2027. It can't stage work over time or respect a budget, which is the multi-year roadmap we'd build next.
+  And we make one decision in 2027, with no staging or budget. A multi-year roadmap would be the natural extension.
 ]
 
 // ---- Bublik & Sweet P -----------------------------------------------------------------
@@ -1503,7 +1387,113 @@
 // ---- references ------------------------------------------------------------
 
 #s([References])[
-  #set text(size: 8.5pt)
+  #set text(size: 7.5pt)
   #set par(justify: false)
   #columns(2, gutter: 20pt, bibliography("refs.yml", title: none, style: "ieee"))
+]
+
+// ---- backup (after the references): Farnsworth savings for three options -----------
+
+#s([Backup: Farnsworth savings for three options], stop: 4)[
+  #let opts = (
+    (15, [Heat pump boiler], green),
+    (55, [Package 2], c-blue),
+    (21, [Air-handler recovery], c-orange),
+  )
+  #let lenses = (
+    ("financial", [Owner]),
+    ("societal", [Society]),
+  )
+  #let xs = range(lenses.len())
+  #let swatch(c, t) = box(
+    baseline: 1pt,
+    rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
+  ) + h(4pt) + t
+
+  #grid(
+    columns: (1.35fr, 1fr),
+    column-gutter: 20pt,
+    figure(
+      {
+        align(center, text(
+          size: 11pt,
+          opts.map(((_, name, color)) => swatch(color, name))
+            .join(h(10pt)),
+        ))
+        v(-2pt)
+        chart(lq.diagram(
+          width: 13cm,
+          height: 5.4cm,
+          xlim: (-0.6, 1.6),
+          ylim: (0, 1450),
+          ylabel: [Savings vs. no retrofit (\$ thousands)],
+          xaxis: (
+            ticks: xs.zip(lenses.map(l => l.at(1))),
+            subticks: none,
+          ),
+          yaxis: (subticks: none, exponent: 0),
+          grid: none,
+          ..opts
+            .enumerate()
+            .map(((j, (id, name, color))) => {
+              let vals = lenses.map(l => {
+                let r = case-results.find(r =>
+                  r.upgrade_id == str(id)
+                  and r.perspective == l.at(0)
+                )
+                float(r.savings_vs_no_upgrade_usd) / 1000
+              })
+              (
+                lq.bar(
+                  xs, vals,
+                  offset: (j - 1) * 0.25,
+                  width: 0.23,
+                  fill: color,
+                  stroke: none,
+                ),
+                ..xs.map(i => lq.place(
+                  i + (j - 1) * 0.25,
+                  vals.at(i),
+                  align: bottom,
+                  pad(y: 3pt, text(size: 11pt, fill: ink)[
+                    #calc.round(vals.at(i))k
+                  ]),
+                )),
+              )
+            })
+            .flatten(),
+          lq.hlines(0, stroke: 1.2pt + ink),
+        ))
+      },
+      caption: [
+        24–32 Farnsworth St: discounted savings over 2027–2046 compared with no retrofit, at baseline
+        energy prices and mid installation costs.
+      ],
+    ),
+    {
+      set text(size: 14.5pt)
+      v(10pt)
+      list(
+        [*Heat pump boiler with electric backup:* cheapest from both perspectives.],
+        [Approximately *\$515k* in installation costs.],
+        [*55.7% reduction* in projected 2030 emissions, bringing intensity from 4.55 to 2.02 kg CO#sub[2]e/ft².],
+        [Meets the 2030 emissions limit of 3.2.],
+      )
+    },
+  )
+  #v(12pt)
+  #takeaway[
+    At Farnsworth, the same retrofit minimizes owner and societal costs while meeting the 2030 emissions limit.
+  ]
+]
+#speaker-note[
+  [ZW] Let's return to our example building at Farnsworth Street.
+
+  With our updated methodology, the cheapest option from both the owner's and society's perspectives is a heat pump boiler with electric backup.
+
+  Although installation costs approximately 515 thousand dollars, the retrofit saves the owner 261 thousand dollars over 20 years compared with doing nothing. When we account for societal costs, those savings increase to approximately 1.26 million dollars.
+
+  The retrofit also reduces projected 2030 emissions by nearly 56 percent, bringing the building comfortably below the 2030 emissions limit.
+
+  In this case, the financial and environmental objectives align. But as we'll see across our entire portfolio of office buildings, that isn't always the case.
 ]
