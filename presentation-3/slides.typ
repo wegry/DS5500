@@ -1190,7 +1190,7 @@
 
 // ---- 13: Monte Carlo -------------------------------------------------------
 
-#s([Within tested ranges, our pick stays near the cheapest], stop: 5)[
+#s([How stable are our retrofit recommendations?], stop: 5)[
   // From dbt/analysis_outputs/monte_carlo_20yr (projected scenario, 5,000 draws, 81 offices):
   // building_summary.csv's probability_original_stays_cheapest and mean_regret_usd, the latter
   // as a share of the pick's mean_global_cost_usd in option_summary.csv.
@@ -1224,13 +1224,13 @@
         table.header([*Input*], [*Range drawn from*]),
         table.hline(stroke: 0.5pt),
         [*Installation costs*], [BTB low–high range, per technology],
-        [*Energy prices*], [Low–high range, shared fuel-price percentile],
+        [*Energy prices*], [Low–high ranges, with correlated fuel prices],
         [*Discount rates*], [Assumed: 5–9% owner, 1–3% society],
         [*Retrofit performance*], [Leave-one-out errors between simulations],
         table.hline(stroke: 0.8pt),
       )
       v(4pt)
-      text(size: 13pt, fill: ink-2)[*Held fixed:* the ACP, BERDO's limits, rebates, and how real buildings respond.]
+      text(size: 13pt, fill: ink-2)[*Held fixed:* the ACP and BERDO's limits, and real-building response assumptions. Rebates are excluded.]
     },
     {
       text(size: 16pt, weight: "bold", fill: navy)[Draws where our pick stays cheapest]
@@ -1239,7 +1239,7 @@
       v(4pt)
       stability-bar([Society], 80, green-edge)
       v(8pt)
-      text(size: 13pt)[When it doesn't, the winner's pretty close. Keeping our owner-side pick costs *0.4%* more over 20 years on average; the maximum building-level average relative regret is about *2%*.]
+      text(size: 13pt)[Keeping the original owner recommendation costs approximately *0.4%* more on average. For every office, the average additional cost is about *2%* or less.]
     },
   )
 
@@ -1247,11 +1247,13 @@
   #takeaway[This only tests the ranges we chose. It can't catch errors those ranges leave out.]
 ]
 #speaker-note[
-  [KL] Our costs rest on assumptions, so we reran each office 5,000 times. Installation costs and energy prices come from their published low-to-high ranges, discount rates from ranges we assumed, and retrofit performance from our leave-one-out errors.
+  [KL] To understand how uncertainty affects our recommendations, we ran 5,000 simulations for each office, varying installation costs, energy prices, discount rates, and estimated retrofit performance.
 
-  Our pick stays cheapest in 75 percent of draws for owners and 80 percent for society. When it doesn't, it's usually a near-tie. Keeping the owner-side pick costs less than half a percent more over 20 years on average. The maximum building-level average relative regret is about 2 percent.
+  On average, our original recommendation remains the cheapest in 75% of simulations for owners and 80% for society.
 
-  This only tests the ranges we chose. One draw supplies the same percentile to each fuel price, with that percentile applied to the fuel's own range, so the prices are correlated rather than independently sampled. The performance errors come from simulations too. And it holds the ACP and BERDO's limits fixed.
+  Across all simulations, keeping our original recommendation costs owners only about 0.4% more on average than switching to the cheapest option in each simulation. For any individual office, this average additional cost is about 2% or less.
+
+  However, these results depend on our assumptions. We sample fuel prices together rather than independently, estimate performance uncertainty from simulated buildings, and keep the ACP and emissions limits fixed.
 ]
 
 // ---- limitations (Report 2, Limitations) ----------------------------------------
