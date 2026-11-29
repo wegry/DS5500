@@ -27,8 +27,9 @@
 // 20-year outcomes under the illustrative grid and price scenarios (dbt/seeds/energy_scenarios.csv)
 #let scen = csv("../dbt/analysis_outputs/energy_scenario_outcomes.csv", row-type: dictionary)
 #let case = csv("data/case_study.csv", row-type: dictionary)
-#let breakeven = csv("../dbt/analysis_outputs/breakeven_acp.csv", row-type: dictionary,
-  ).map(r => float(r.breakeven_acp_usd_per_t))
+#let breakeven = csv("../dbt/analysis_outputs/breakeven_acp.csv", row-type: dictionary).map(r => float(
+  r.breakeven_acp_usd_per_t,
+))
 #let standards = csv("../dbt/seeds/berdo_emissions_standards.csv", row-type: dictionary).filter(r => (
   r.building_use == "Office"
 ))
@@ -236,14 +237,9 @@
 // ---- 2. the decision in one slide ------------------------------------------
 
 #s([From BERDO records to retrofit candidates], stop: 1)[
-  // Disclosure count exported with DuckDB: count(*) from the “Buildings & Campuses”
-  // sheet in data/raw/2026-berdo-data-disclosure-9.30.26.xlsx, as in stg_berdo__buildings.
-  #let disclosure = csv("data/berdo_disclosure_count.csv", row-type: dictionary).first().records
-  #let disclosure-label = disclosure.replace(regex("(\d)(\d{3})$"), captures => captures.captures.join(","))
-  #let offices = csv("../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
-  #let missing-emissions = int(offices.mixed_use_offices) - stats.matched
+  #let counts = csv("../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
+  #let missing-emissions = int(counts.mixed_use_offices) - stats.matched
   #let grid-drop = stats.over_limit_today - stats.over_limit
-  #let without-option = stats.over_limit - stats.with_compliant_option
   #let entry(count, label) = block(
     above: 15pt,
     text(size: 15pt)[#text(weight: "bold", fill: navy)[#count] #label],
@@ -261,35 +257,29 @@
   )
   #v(-2pt)
   #grid(
-    columns: (1fr, 1fr, 1fr),
-    column-gutter: 26pt,
+    columns: (1fr, 1fr),
+    column-gutter: 40pt,
     align: left + top,
-    section([1. Cohort selection], navy, [
-      #entry(disclosure-label, [BERDO records])
-      #entry(offices.mixed_use_offices, [office or financial-office buildings with a BERDO ID])
+    section([Cohort selection], navy, [
+      #entry(money(counts.berdo_records).trim("$"), [BERDO records])
+      #entry(counts.mixed_use_offices, [office or financial-office buildings with a BERDO ID])
       #entry(stats.matched, [offices reporting emissions and matched to ComStock])
-      #annotation[#missing-emissions offices excluded because emissions were missing]
+      #annotation[#missing-emissions offices left out because they report no emissions]
     ]),
-    section([2. Emissions screening], c-blue, [
+    section([Emissions screening], c-blue, [
       #entry(stats.over_limit_today, [offices above the 2030 limit at today's grid factor])
       #entry(stats.over_limit, [above the limit with BERDO's projected grid factor])
-      #annotation[#grid-drop offices fall below the limit as the grid decarbonizes]
-    ]),
-    section([3. Retrofit feasibility], green-edge, [
-      #entry(stats.over_limit, [offices above the projected limit screened for retrofits])
-      #entry(stats.with_compliant_option, [have at least one modeled retrofit that meets the standard])
-      #entry(without-option, [have no modeled retrofit that meets the standard])
+      #annotation[#grid-drop offices drop below the limit with BERDO's projected factor alone (same energy use)]
     ]),
   )
-  #v(16pt)
-  #takeaway[Our optimization focuses on the 81 offices projected to exceed the 2030 emissions limit.]
+  #v(1fr)
+  #takeaway[Our analysis covers the #stats.over_limit offices still over the limit with BERDO's projected factor.]
 ]
 #speaker-note[
-  #let disclosure = csv("data/berdo_disclosure_count.csv", row-type: dictionary).first().records
-  #let disclosure-label = disclosure.replace(regex("(\d)(\d{3})$"), captures => captures.captures.join(","))
-  #let grid-drop = stats.over_limit_today - stats.over_limit
-  #let without-option = stats.over_limit - stats.with_compliant_option
-  [KL] From #disclosure-label BERDO records, we keep office and financial-office properties with IDs and emissions data, then match #stats.matched offices to ComStock. With no retrofit and the same 2030 limit, #stats.over_limit_today offices exceed it using today's electricity factor, versus #stats.over_limit with BERDO's projected factor. That lower factor alone brings #grid-drop below the limit; energy use is unchanged. Of the #stats.over_limit still over, #stats.with_compliant_option have a modeled retrofit that meets the limit; #without-option do not. An available option is not necessarily the least-cost choice.
+  #let counts = csv("../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
+  [KL] BERDO's disclosure has #money(counts.berdo_records).trim("$") records. We keep the office and financial-office buildings with a BERDO ID and reported emissions, and match #stats.matched of them to ComStock.
+
+  With no retrofit, #stats.over_limit_today of those are over the 2030 limit at today's grid factor. BERDO's projected factor counts electricity as cleaner by 2030, which alone brings #(stats.over_limit_today - stats.over_limit) of them under (their energy use doesn't change). That leaves #stats.over_limit offices, and those are the ones we focus on.
 ]
 
 #s([#stats.over_limit of #stats.matched Boston offices must pay or retrofit by 2030], stop: 1)[
@@ -518,7 +508,11 @@
           ([BERDO disclosures @berdo], [Footprints, parcels @boston-buildings @boston-parcels]),
           [Floor area, energy by fuel, emissions, stories],
         ),
-        align(center + horizon, text(size: 12pt, weight: "bold", fill: navy)[k-nearest \ neighbor \ match \ #text(size: 24pt)[⟶]]),
+        align(center + horizon, text(
+          size: 12pt,
+          weight: "bold",
+          fill: navy,
+        )[k-nearest \ neighbor \ match \ #text(size: 24pt)[⟶]]),
         qcol(
           green-edge,
           [What would a retrofit do?],
@@ -536,7 +530,12 @@
         qcol(
           c-blue,
           [What does the future hold?],
-          ([BERDO grid factor @berdo-grid], [Cambium 2024 grid @cambium], [AEO2026 prices @aeo2026], [Carbon cost @epa-scghg]),
+          (
+            [BERDO grid factor @berdo-grid],
+            [Cambium 2024 grid @cambium],
+            [AEO2026 prices @aeo2026],
+            [Carbon cost @epa-scghg],
+          ),
           [Limits, energy bills, ACP or carbon cost, 2027–2046],
         ),
       )
@@ -597,7 +596,7 @@
       spacing: (10pt, 10pt),
       edge-stroke: 1pt + navy,
       mnode((0, 0), [① Real office], [from BERDO], <b>, fill: green-box),
-      mnode((1, 0), [② Filter], [compatible type, same district-energy status], <f>),
+      mnode((1, 0), [② Filter], [compatible type, same district energy], <f>),
       mnode((2, 0), [③ Most similar], [size, EUI, fuel mix, stories], <d>),
       mnode((3, 0), [④ Keep 20], [weight closer matches more], <k>),
       mnode((4, 0), [⑤ Apply], [to the real building's own emissions], <r>, fill: green-box),
@@ -630,10 +629,10 @@
     $],
   )
   #align(center, text(
-    size: 12.5pt,
+    size: 11.5pt,
     fill: ink-2,
   )[$b$ = BERDO building, $c$ = ComStock, $N_b$ = 20 matches; $A$ = floor area, $S$ = stories; $s_(b,f)$ = share of electricity, gas, district heating/cooling combined, or oil/propane; $G_(b,f)$ = reported emissions by fuel; $U/B$ = simulated post/pre use; $w_(b c) = 1 / (d(b,c) + 10^(-6))$.])
-  #v(2pt)
+  #v(1fr)
   #takeaway[We keep each building's *real* emissions and borrow only the *% change* from its simulated neighbors.]
 ]
 #speaker-note[
@@ -697,7 +696,7 @@
       list(
         [Matching reduces average prediction error from *7.55* to *6.65* percentage points, an improvement of approximately 12%.],
         [Prediction error levels off around $k = 20$, supporting our choice of 20 neighbors with inverse-distance weighting.],
-        [Matching correctly identifies whether a compliant retrofit exists for *88.7%* of buildings over the limit, compared with *76.5%* without matching.],
+        [Matching identifies a compliant retrofit exists for *88.7%* of buildings over the limit, compared with *76.5%* without matching.],
       )
     },
   )
@@ -708,6 +707,8 @@
   [ZW] To test the matching, we hide each of the 618 simulated Boston offices in turn, treat it as a real building, predict its emissions reduction for all 23 retrofits, and compare with ComStock's known results.
 
   With 20 neighbors, the average error is 6.65 percentage points, about 12 percent lower than without matching, and more neighbors add little.
+
+  Why 20? Error drops fast up to about 6 neighbors and is pretty flat after that. 20 has the lowest average error and fewer big misses, though anything from about 6 to 24 performs about the same (k = 6 is only 0.2 points worse).
 
   More importantly, for simulated buildings over the limit, we correctly identify whether a compliant retrofit exists almost 89 percent of the time, versus 77 percent without matching.
 
@@ -722,7 +723,9 @@
     columns: (1fr, auto),
     column-gutter: 18pt,
     align: (left + horizon, center + horizon),
-    text(size: 15pt)[For each office we rank *24 alternatives* (23 retrofits + no retrofit) by 20-year cost, and keep both the *cheapest overall* and the *cheapest under the 2030 limit*.],
+    text(
+      size: 15pt,
+    )[For each office we rank *24 alternatives* (23 retrofits + no retrofit) by 20-year cost, and keep both the *cheapest overall* and the *cheapest under the 2030 limit*.],
     block(inset: 6pt, radius: 6pt, stroke: 0.6pt + rule, text(size: 15pt)[
       $
         "Cost" = underbrace(C_"equipment", "install + replace" \ "− value left at yr 20")
@@ -911,17 +914,22 @@
   // one entry per option on the chart: (x in $M, y, meets the limit, no retrofit, upgrade id)
   #let pts = {
     rows
-    .map(((who, row, _)) => {
-      let opts = case-results
-        .filter(r => r.perspective == who)
-        .map(r => (float(r.global_cost_mid_usd) / 1e6, r.meets_standard_at_start == "true", r.upgrade_id == "0", r.upgrade_id))
-        .filter(((x, ..)) => x <= x1)
-        .sorted(key: ((x, ..)) => x)
-      let dy = swarm-offsets(opts.map(((x, ..)) => (x - x0) * cm-per-x), dot, dot / 3)
-      opts.zip(dy).map((((x, ok, base, id), d)) => (x, row + d / cm-per-y, ok, base, who + "/" + id))
-    })
-    .flatten()
-    .chunks(5)
+      .map(((who, row, _)) => {
+        let opts = case-results
+          .filter(r => r.perspective == who)
+          .map(r => (
+            float(r.global_cost_mid_usd) / 1e6,
+            r.meets_standard_at_start == "true",
+            r.upgrade_id == "0",
+            r.upgrade_id,
+          ))
+          .filter(((x, ..)) => x <= x1)
+          .sorted(key: ((x, ..)) => x)
+        let dy = swarm-offsets(opts.map(((x, ..)) => (x - x0) * cm-per-x), dot, dot / 3)
+        opts.zip(dy).map((((x, ok, base, id), d)) => (x, row + d / cm-per-y, ok, base, who + "/" + id))
+      })
+      .flatten()
+      .chunks(5)
   }
   #let pick(f) = {
     let sel = pts.filter(f)
@@ -933,7 +941,12 @@
     if p == none { (x1, rows.find(((w, ..)) => w == who).at(1)) } else { (p.at(0), p.at(1)) }
   }
   // one label, with a leader line to its dot in each row; lines go under the dots and label
-  #let leaders(at, ends) = ends.map(((ex, ey)) => lq.plot((at.at(0), ex), (at.at(1), ey), mark: none, stroke: 0.7pt + ink-2))
+  #let leaders(at, ends) = ends.map(((ex, ey)) => lq.plot(
+    (at.at(0), ex),
+    (at.at(1), ey),
+    mark: none,
+    stroke: 0.7pt + ink-2,
+  ))
   #let label(at, fill, body, weight: "regular") = lq.place(..at, align: center + horizon, box(
     fill: white,
     inset: (x: 3pt, y: 2pt),
@@ -946,7 +959,9 @@
   #let hp-at = (hp.at(0).at(0) - 0.5, 0.5)
   #let vrf-at = ((vrf.at(0).at(0) + vrf.at(1).at(0)) / 2 - 0.3, 0.5)
   #let geo-at = (x1 - 0.65, 0.5)
-  #let legend-dot(fill, stroke, label) = box(baseline: 1pt, circle(radius: 4.5pt, fill: fill, stroke: stroke)) + h(4pt) + label
+  #let legend-dot(fill, stroke, label) = (
+    box(baseline: 1pt, circle(radius: 4.5pt, fill: fill, stroke: stroke)) + h(4pt) + label
+  )
 
   #align(center, text(size: 13pt)[
     #legend-dot(c-blue, none, [Meets the 2030 limit]) #h(18pt)
@@ -1198,8 +1213,7 @@
     grid(
       columns: (1fr, auto),
       align: horizon,
-      text(size: 14pt)[#label],
-      text(size: 22pt, weight: "bold", fill: color)[#pct%],
+      text(size: 14pt)[#label], text(size: 22pt, weight: "bold", fill: color)[#pct%],
     )
     v(2pt)
     box(width: 100%, {
@@ -1224,13 +1238,16 @@
         table.header([*Input*], [*Range drawn from*]),
         table.hline(stroke: 0.5pt),
         [*Installation costs*], [BTB low–high range, per technology],
-        [*Energy prices*], [Low–high ranges, with correlated fuel prices],
+        [*Energy prices*], [Low–high range (all fuels move together)],
         [*Discount rates*], [Assumed: 5–9% owner, 1–3% society],
         [*Retrofit performance*], [Leave-one-out errors between simulations],
         table.hline(stroke: 0.8pt),
       )
       v(4pt)
-      text(size: 13pt, fill: ink-2)[*Held fixed:* the ACP and BERDO's limits, and real-building response assumptions. Rebates are excluded.]
+      text(
+        size: 13pt,
+        fill: ink-2,
+      )[*Held fixed:* the ACP and BERDO's limits, and real-building response assumptions. Rebates are excluded.]
     },
     {
       text(size: 16pt, weight: "bold", fill: navy)[Draws where our pick stays cheapest]
@@ -1239,7 +1256,9 @@
       v(4pt)
       stability-bar([Society], 80, green-edge)
       v(8pt)
-      text(size: 13pt)[Keeping the original owner recommendation costs approximately *0.4%* more on average. For every office, the average additional cost is about *2%* or less.]
+      text(
+        size: 13pt,
+      )[Keeping the original owner recommendation costs approximately *0.4%* more on average. For every office, the average additional cost is about *2%* or less.]
     },
   )
 
@@ -1281,6 +1300,7 @@
       [Costs are benchmarks],
       [BTB technology prices scaled to matched simulations, with no contractor quotes. We left out Mass Save rebates, so heat pumps probably look pricier than they are.],
     ),
+
     limit(
       [The match can't see HVAC systems],
       [BERDO has no commercial HVAC labels. Stories are estimated (and missing for 31 offices).],
@@ -1289,6 +1309,7 @@
       [Grid factors are policy choices],
       [BERDO could revise its projected factors. Cambium 2024 came out before the 2025 tax-credit changes.],
     ),
+
     limit(
       [BERDO is self-reported],
       [119 of 416 offices report no emissions. Among excluded offices with available energy consumption data, about 57% exceed the limit (vs. 35% of the offices we analyzed), so 81 is likely low.],
@@ -1312,14 +1333,16 @@
   #let matched-mae = float(loo.find(r => r.k == "20").mae_pp)
   #let mae-reduction = calc.round((1 - matched-mae / all-model-mae) * 100)
   #let owner-outcomes = outcomes.find(r => r.scenario == "20 yr, owner")
-  #let at-risk-offices = int(owner-outcomes.acp_only) + int(owner-outcomes.retrofit_over) + int(owner-outcomes.retrofit_compliant)
+  #let at-risk-offices = (
+    int(owner-outcomes.acp_only) + int(owner-outcomes.retrofit_over) + int(owner-outcomes.retrofit_compliant)
+  )
   #let owner-compliant = int(owner-outcomes.retrofit_compliant)
 
   #let point(title, body) = {
     text(size: 15pt, weight: "bold", fill: navy)[#title]
-    v(3pt)
-    text(size: 14pt)[#body]
-    v(8pt)
+    v(1pt)
+    text(size: 13.5pt)[#body]
+    v(4pt)
   }
 
   #grid(
@@ -1329,7 +1352,7 @@
       text(size: 17pt, weight: "bold", fill: green-edge)[
         What we learned
       ]
-      v(10pt)
+      v(2pt)
       point(
         [Matching improves predictions],
         [Mean absolute prediction error fell about *#mae-reduction%* vs. pooling all eligible models.],
@@ -1347,7 +1370,7 @@
       text(size: 17pt, weight: "bold", fill: navy)[
         Future work
       ]
-      v(10pt)
+      v(2pt)
       point(
         [Real-world validation],
         [Validate predictions against observed retrofit outcomes.],
@@ -1364,15 +1387,15 @@
   )
   #v(1fr)
   #takeaway[
-    Most offices over the limit have a compliant retrofit, but at today's ACP fewer than half of their owners would choose it.
+    Owners save by retrofitting either way. A higher ACP is what would push more of them to retrofits that meet the limit.
   ]
 ]
 #speaker-note[
-  [KT] Our data-science contribution is matching real offices to ComStock: in leave-one-out tests, it reduced mean absolute prediction error by about 12% versus pooling all eligible models. In the projected 20-year scenario, the 81 at-risk offices show about \$39 million in owner savings versus no retrofit, yet the owner's lowest-cost option meets the 2030 standard for only 35.
+  [KT] Our data science contribution is matching real offices to ComStock. In leave-one-out tests, it cut mean absolute prediction error by about 12% compared with pooling all eligible models. In the projected 20-year scenario, the 81 at-risk offices save owners about 39 million dollars compared with no retrofit, yet the owner's cheapest option meets the 2030 standard for only 35 of them.
 
-  These are modeled estimates, not observed outcomes. Next, we should validate against real retrofits, improve matching for unusual buildings, and extend the analysis beyond offices.
+  These are modeled estimates, and we haven't observed real outcomes. The most useful extensions would be validating against real retrofits, improving matching for unusual buildings, and extending the analysis beyond offices.
 
-  The optimization compares modeled costs and compliance; it does not establish what owners will actually choose.
+  Our comparison ranks modeled costs and compliance. It can't tell us what owners will actually choose.
 ]
 
 // ---- Bublik & Sweet P -----------------------------------------------------------------
@@ -1385,7 +1408,7 @@
     columns: (auto, auto),
     column-gutter: 18pt,
     row-gutter: 8pt,
-    image("img/IMG_4820.jpeg", width: 11.53846cm, height: 9cm, fit: "cover"), image("img/sweet-p.jpg", height: 9cm),
+    image("img/bublik.jpg", height: 9cm), image("img/sweet-p.jpg", height: 9cm),
     text(size: 20pt, fill: navy)[*Mr. Bublik*, the 4th teammate],
     text(size: 20pt, fill: navy)[*Sweet P*, the newest addition],
   )
@@ -1420,10 +1443,14 @@
       ("societal", [Society]),
     )
     #let xs = range(lenses.len())
-    #let swatch(c, t) = box(
-      baseline: 1pt,
-      rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
-    ) + h(4pt) + t
+    #let swatch(c, t) = (
+      box(
+        baseline: 1pt,
+        rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
+      )
+        + h(4pt)
+        + t
+    )
 
     #grid(
       columns: (1.35fr, 1fr),
@@ -1432,8 +1459,7 @@
         {
           align(center, text(
             size: 11pt,
-            opts.map(((_, name, color)) => swatch(color, name))
-              .join(h(10pt)),
+            opts.map(((_, name, color)) => swatch(color, name)).join(h(10pt)),
           ))
           v(-2pt)
           chart(lq.diagram(
@@ -1452,15 +1478,13 @@
               .enumerate()
               .map(((j, (id, name, color))) => {
                 let vals = lenses.map(l => {
-                  let r = case-results.find(r =>
-                    r.upgrade_id == str(id)
-                    and r.perspective == l.at(0)
-                  )
+                  let r = case-results.find(r => r.upgrade_id == str(id) and r.perspective == l.at(0))
                   float(r.savings_vs_no_upgrade_usd) / 1000
                 })
                 (
                   lq.bar(
-                    xs, vals,
+                    xs,
+                    vals,
                     offset: (j - 1) * 0.25,
                     width: 0.23,
                     fill: color,
