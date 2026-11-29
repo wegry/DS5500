@@ -83,7 +83,7 @@
 #let green-edge = rgb("#2e7d4f")
 
 // The five sections of the talk; a strip at the top shows where we are.
-#let stops = ([The building], [Data science], [The decision], [Results], [Implications])
+#let stops = ([The problem], [Data science], [The decision], [Results], [Implications])
 
 #let progress(at) = {
   set text(size: 9.5pt)
@@ -234,104 +234,6 @@
   [KL] Before we start, a few terms we'll use a lot. BERDO is Boston's emissions rule for larger buildings. It limits emissions per square foot. The ACP is a payment for emissions above that limit, and paying it is one way to meet BERDO obligations. A retrofit package combines upgrades, like insulation or heat pumps. ComStock is the national lab's simulation data we borrow retrofit effects from. Global cost means comparing costs over 20 years. And the grid emissions factor tells us how much carbon is counted for electricity use.
 ]
 
-// ---- 2. the decision in one slide ------------------------------------------
-
-#s([From BERDO records to retrofit candidates], stop: 1)[
-  #let counts = csv("../../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
-  #let missing-emissions = int(counts.mixed_use_offices) - stats.matched
-  #let grid-drop = stats.over_limit_today - stats.over_limit
-  #let entry(count, label) = block(
-    above: 15pt,
-    text(size: 15pt)[#text(weight: "bold", fill: navy)[#count] #label],
-  )
-  #let section(title, color, body) = block(width: 100%, {
-    text(size: 15pt, weight: "bold", fill: color)[#title]
-    v(7pt)
-    line(length: 100%, stroke: 0.6pt + color.lighten(40%))
-    v(2pt)
-    body
-  })
-  #let annotation(body) = block(
-    above: 15pt,
-    text(size: 12pt, fill: ink-2)[#body],
-  )
-  #v(-2pt)
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 40pt,
-    align: left + top,
-    section([Cohort selection], navy, [
-      #entry(money(counts.berdo_records).trim("$"), [BERDO records])
-      #entry(counts.mixed_use_offices, [office or financial-office buildings with a BERDO ID])
-      #entry(stats.matched, [offices reporting emissions and matched to ComStock])
-      #annotation[#missing-emissions offices left out because they report no emissions]
-    ]),
-    section([Emissions screening], c-blue, [
-      #entry(stats.over_limit_today, [offices above the 2030 limit at today's grid factor])
-      #entry(stats.over_limit, [above the limit with BERDO's projected grid factor])
-      #annotation[#grid-drop offices drop below the limit with BERDO's projected factor alone (same energy use)]
-    ]),
-  )
-  #v(1fr)
-  #takeaway[Our analysis covers the #stats.over_limit offices still over the limit with BERDO's projected factor.]
-]
-#speaker-note[
-  #let counts = csv("../../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
-  [KL] BERDO's disclosure has #money(counts.berdo_records).trim("$") records. We keep the office and financial-office buildings with a BERDO ID and reported emissions, and match #stats.matched of them to ComStock.
-
-  With no retrofit, #stats.over_limit_today of those are over the 2030 limit at today's grid factor. BERDO's projected factor counts electricity as cleaner by 2030, which alone brings #(stats.over_limit_today - stats.over_limit) of them under (their energy use doesn't change). That leaves #stats.over_limit offices, and those are the ones we focus on.
-]
-
-#s([#stats.over_limit of #stats.matched Boston offices must pay or retrofit by 2030], stop: 1)[
-  #set text(size: 15pt)
-  #grid(
-    columns: (1fr, auto, 1.25fr),
-    column-gutter: 18pt,
-    align: (left + top, center + horizon, left + top),
-    {
-      text(size: 21pt, weight: "bold", fill: c-gray.darken(30%))[Pay]
-      v(4pt)
-      [An *Alternative Compliance Payment (ACP)*: *\$#stats.acp_usd_per_t per ton* of CO#sub[2] over the limit, every year @berdo-acp.]
-      v(6pt)
-      text(
-        fill: ink-2,
-      )[Cheap now. Grows as the limit steps down every five years: 3.2 → 2.4 → 1.6 → 0.8 → 0 kg/ft² @berdo-standards.]
-    },
-    text(size: 24pt, fill: muted)[vs.],
-    {
-      text(size: 21pt, weight: "bold", fill: c-blue)[Retrofit]
-      figure(
-        table(
-          columns: (auto, 1fr),
-          align: (left, left),
-          inset: (x: 6pt, y: 4pt),
-          table.hline(stroke: 0.8pt),
-          table.header([], [Retrofit]),
-          table.hline(stroke: 0.5pt),
-          [Single], [LED · wall / roof insulation · windows · PV],
-          [HVAC], [VRF with DOAS · ground-source heat pump],
-          [Pkg 1], [Envelope: walls + roof + windows],
-          [Pkg 2, 4], [LED + heat pumps (high / standard efficiency)],
-          [Pkg 3], [Pkg 1 + Pkg 2],
-          [Pkg 5], [Heat pumps + ventilation upgrades],
-          [Pkg 12], [Rooftop PV + roof insulation],
-          table.hline(stroke: 0.8pt),
-        ),
-        caption: [13 of the 23 retrofits in our analysis, from ComStock @comstock.],
-      )
-    },
-  )
-  #v(1fr)
-  #takeaway[Retrofitting requires an upfront investment but can reduce future energy and compliance costs. *So the answer depends on how far ahead you look.*]
-]
-
-#speaker-note[
-  [KT] Owners face a choice. They can invest in upgrades, such as better insulation, LED lighting, or heat pumps, to reduce their emissions. Or they can continue operating above the limit and make an Alternative Compliance Payment
-  of 234 for every metric ton of excess emissions each year. The important distinction is that retrofits require an upfront investment, while ACPs are recurring and can increase as emissions limits become stricter.
-
-  So the question we're trying to answer is: which option is more cost-effective, and does the cheapest option actually reduce emissions enough to meet the standard?
-]
-
 // ---- 3. case study: building and missing outcome -------------------------
 
 #s([24 Farnsworth St: estimating the impact of a retrofit], stop: 1)[
@@ -402,8 +304,8 @@
       ]
       v(2pt)
       text(size: 12pt, fill: ink-2)[
-        2030 counts electricity at BERDO's projected factor. The retrofit is a
-        Estimated from ComStock (we haven't seen this retrofit happen).
+        2030 counts electricity at BERDO's projected factor. The retrofit is
+        estimated from ComStock (we haven't seen it happen).
       ]
     },
   )
@@ -415,25 +317,102 @@
   ]
 ]
 #speaker-note[
-  [ZW] Let's look at 24 Farnsworth Street, an office building in
-  Boston built in 1915. It's roughly 79,000 square feet, and
-  natural gas accounts for about 65 percent of its energy use.
+  #let as-is = float(case-row(0).intensity)
+  #let projected = float(case-row(55).intensity)
+  [ZW] Let's look at 24 Farnsworth Street, an office building in Boston built in 1915. It's roughly 79,000 square feet, and natural gas accounts for about 65 percent of its energy use.
 
-  Its reported emissions intensity is 4.8. By 2030 BERDO counts
-  its electricity as cleaner, which alone brings it to about 4.55,
-  still above the 2030 limit of 3.2. Our model estimates that LED
-  lighting and heat pumps would bring it to about 2.08.
+  Its reported emissions intensity is #stats.case_intensity. By 2030 BERDO counts its electricity as cleaner, which alone brings it to about #calc.round(as-is, digits: 2), still above the 2030 limit of 3.2. Our model estimates that LED lighting and heat pumps would bring it to about #calc.round(projected, digits: 2).
 
-  But there's an important distinction: 4.8 is reported data,
-  while 2.08 is an estimate. We haven't observed this retrofit
-  happening. Estimating those outcomes is the data science
-  problem we're trying to solve.
+  But #stats.case_intensity is reported data, while #calc.round(projected, digits: 2) is an estimate. We haven't seen this retrofit happen. Estimating those outcomes is the data science problem we're trying to solve.
 ]
 
 
+// ---- 2. the decision in one slide ------------------------------------------
+
+#s([#stats.over_limit of #stats.matched Boston offices must pay or retrofit by 2030], stop: 1)[
+  #let counts = csv("../../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
+  #let missing-emissions = int(counts.mixed_use_offices) - stats.matched
+  #let grid-drop = stats.over_limit_today - stats.over_limit
+  // From the disclosure down to the offices the rest of the talk is about.
+  #let step(n, label, fill: white) = block(
+    width: 100%,
+    height: 2.05cm,
+    inset: (x: 6pt, y: 7pt),
+    radius: 4pt,
+    stroke: 0.6pt + navy.lighten(40%),
+    fill: fill,
+    align(center + horizon)[#text(size: 19pt, weight: "bold", fill: navy)[#n] \ #text(size: 11pt, fill: ink-2)[#label]],
+  )
+  #let arrow = align(center + horizon, text(size: 15pt, fill: muted)[→])
+  #grid(
+    columns: (1fr, 12pt, 1fr, 12pt, 1fr, 12pt, 1fr, 12pt, 1fr),
+    step(money(counts.berdo_records).trim("$"), [BERDO records]),
+    arrow,
+    step(counts.mixed_use_offices, [offices with a BERDO ID]),
+    arrow,
+    step(stats.matched, [report emissions, matched to ComStock]),
+    arrow,
+    step(stats.over_limit_today, [over the 2030 limit at today's grid factor]),
+    arrow,
+    step(stats.over_limit, [still over with BERDO's projected factor], fill: green-box),
+  )
+  #v(2pt)
+  #align(center, text(size: 11.5pt, fill: ink-2)[#missing-emissions offices report no emissions. #grid-drop drop below the limit from BERDO's projected factor alone (same energy use).])
+  #v(2pt)
+  #set text(size: 14pt)
+  #grid(
+    columns: (1fr, auto, 1.3fr),
+    column-gutter: 16pt,
+    align: (left + top, center + horizon, left + top),
+    {
+      text(size: 19pt, weight: "bold", fill: c-gray.darken(30%))[Pay]
+      v(2pt)
+      [An *Alternative Compliance Payment (ACP)*: *\$#stats.acp_usd_per_t per ton* of CO#sub[2] over the limit, every year @berdo-acp.]
+      v(4pt)
+      text(fill: ink-2)[Cheap now. Grows as the limit steps down every five years: 3.2 → 2.4 → 1.6 → 0.8 → 0 kg/ft² @berdo-standards.]
+    },
+    text(size: 22pt, fill: muted)[vs.],
+    {
+      text(size: 19pt, weight: "bold", fill: c-blue)[Retrofit]
+      figure(
+        {
+          set text(size: 12.5pt)
+          table(
+            columns: (auto, 1fr),
+            align: (left, left),
+            inset: (x: 5pt, y: 2.5pt),
+            table.hline(stroke: 0.8pt),
+            table.header([], [Retrofit]),
+            table.hline(stroke: 0.5pt),
+            [Single], [LED · wall / roof insulation · windows · PV],
+            [HVAC], [VRF with DOAS · ground-source heat pump],
+            [Pkg 1], [Envelope: walls + roof + windows],
+            [Pkg 2, 4], [LED + heat pumps (high / standard efficiency)],
+            [Pkg 3], [Pkg 1 + Pkg 2],
+            [Pkg 5], [Heat pumps + ventilation upgrades],
+            [Pkg 12], [Rooftop PV + roof insulation],
+            table.hline(stroke: 0.8pt),
+          )
+        },
+        caption: [13 of the 23 retrofits in our analysis, from ComStock @comstock.],
+      )
+    },
+  )
+  #v(1fr)
+  #takeaway[Retrofits cost more up front, *so the answer depends on how far ahead you look.*]
+]
+#speaker-note[
+  #let counts = csv("../../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
+  [KT] Farnsworth isn't alone. BERDO's disclosure has #money(counts.berdo_records).trim("$") records. We keep the office buildings that report emissions and match #stats.matched of them to ComStock. With no retrofit, #stats.over_limit_today are over the 2030 limit at today's grid factor. BERDO's projected factor counts electricity as cleaner by 2030, which alone brings #(stats.over_limit_today - stats.over_limit) of them under, so #stats.over_limit are left.
+
+  Those owners have a choice. They can pay the Alternative Compliance Payment, #stats.acp_usd_per_t dollars for every ton over the limit, every year, and the limit keeps stepping down. Or they can retrofit, which costs more up front but cuts energy bills and payments after that.
+
+  So which is cheaper, and does the cheapest choice actually meet the limit?
+]
+
 // ---- 3b. prior work ---------------------------------------------------------
 
-#s([Earlier studies had to simulate buildings themselves], stop: 1)[
+#s([Earlier studies had to simulate buildings themselves], stop: 2)[
   #let work(when, title, body) = block(
     width: 100%,
     height: 100%,
@@ -562,15 +541,15 @@
   #takeaway[Not a database join: *retrofit effects transfer by matching, costs by component mapping.*]
 ]
 #speaker-note[
-  [KT] So how do we estimate the impact of a retrofit that hasn't happened yet? Every estimate answers four questions, each with different data.
+  [KT] So how do we actually estimate the impact of a retrofit that hasn't happened yet? To do that, we need to answer four questions.
 
-  What is the building? BERDO reports its size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
+  What do we know about the building? BERDO reports its size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
 
-  What would a retrofit do? ComStock simulates how upgrades change energy use, and we match each real building to similar simulated ones to borrow those effects.
+  How would a retrofit affect it? This is where ComStock comes in. By matching real buildings to similar simulated ones, we can estimate how each retrofit would change their energy consumption.
 
   What would it cost? The Buildings Technology Baseline gives installed costs and lifetimes, which we convert to 2025 dollars.
 
-  What does the future hold? Grid emissions factors from BERDO and Cambium, energy prices from the Annual Energy Outlook, and the EPA's social cost of carbon.
+  What does the future hold? Grid emissions factors from BERDO and Cambium, energy prices from the Annual Energy Outlook, and the EPA's social cost of carbon help us look 20 years ahead.
 
   Together, that's one row per building and retrofit option, and the matching is what links them.
 ]
@@ -597,7 +576,7 @@
       edge-stroke: 1pt + navy,
       mnode((0, 0), [① Real office], [from BERDO], <b>, fill: green-box),
       mnode((1, 0), [② Filter], [compatible type, same district energy], <f>),
-      mnode((2, 0), [③ Most similar], [size, EUI, fuel mix, stories], <d>),
+      mnode((2, 0), [③ Most similar], [size, EUI, stories, fuel mix], <d>),
       mnode((3, 0), [④ Keep 20], [weight closer matches more], <k>),
       mnode((4, 0), [⑤ Apply], [to the real building's own emissions], <r>, fill: green-box),
       edge(<b>, <f>, "-|>"),
@@ -617,8 +596,8 @@
     text(size: 16pt)[$
       d(b,c) = underbrace(abs(ln A_b/A_c), "size")
       + underbrace(abs(ln "EUI"_b/"EUI"_c), "energy per ft²")
-      + underbrace(1/2 sum_f abs(s_(b,f) - s_(c,f)), "fuel mix")
       + underbrace(abs(ln S_b/S_c), "stories; 0 if missing")
+      + underbrace(1/2 sum_f abs(s_(b,f) - s_(c,f)), "fuel mix")
     $],
 
     text(size: 13pt, weight: "bold", fill: green-edge)[PREDICT],
@@ -764,7 +743,7 @@
   ]
 ]
 #speaker-note[
-  [KT] For each building we compare 24 alternatives, the 23 retrofits and doing nothing, and keep both the cheapest overall and the cheapest that meets the 2030 limit. Total cost over 20 years follows the European global cost method: equipment, minus its value left at the end, plus energy bills and emissions costs, with future dollars discounted.
+  [KL] For each building we compare 24 alternatives, the 23 retrofits and doing nothing, and keep both the cheapest overall and the cheapest that meets the 2030 limit. Total cost over 20 years follows the European global cost method: equipment, minus its value left at the end, plus energy bills and emissions costs, with future dollars discounted.
 
   The key difference is how we value emissions. Owners pay 234 dollars a ton, but only above their limit. Emissions below it still do damage, so for society we use the EPA's social cost of carbon, 281 dollars a ton in 2025 dollars, on all emissions. We leave the ACP out of society's cost, since it's money moving from the owner to the city.
 
@@ -1079,9 +1058,9 @@
   ]
 ]
 #speaker-note[
-  [KT] Looking beyond Farnsworth, we find that investing in a retrofit is cheaper than doing nothing for all 81 offices exceeding the projected 2030 emissions limit, from both perspectives.
+  [KT] Looking beyond Farnsworth, we find that, for all 81 offices exceeding the 2030 limit,  investing in a retrofit is cheaper than doing nothing from both the owner's and society's perspectives.
 
-  Over 20 years, these investments could generate 39 million dollars in savings for building owners and 103 million dollars in savings for society.
+  In fact, over 20 years, these investments could generate 39 million dollars in savings for building owners and 103 million dollars in savings for society.
 
   However, the cheapest option isn't always enough to meet the emissions limit. While 71 offices have a modeled compliant retrofit, only 35 would choose one based on the owner's costs. When we account for climate damages, that number increases to 46.
 
@@ -1180,11 +1159,11 @@
   ]
 ]
 #speaker-note[
-  [KT] So how high would the ACP need to be before meeting the limit becomes the cheapest choice? For each office with a compliant retrofit, we find its break-even payment.
+  [KT] To answer that question, we looked at how high the compliance payment would need to be for a compliant retrofit to become the cheapest option for each building. This is what we call the break-even ACP.
 
-  Even with no ACP, a compliant retrofit is cheapest for 29 offices. At today's 234 dollars a ton it's 35, and at 1,000 dollars a ton it's 50.
+  Even with no ACP, a compliant retrofit is cheapest for 29 offices. At today's 234 dollars a ton it's 35, and if we raised it to 1,000 dollars a ton it's 50.
 
-  The band at the top is offices where none of the retrofits we evaluated meets the limit, so a higher payment alone won't fix those. Incentives matter, but so do better retrofit options.
+  There's also another important detail. For 10 of these offices, none of the retrofits we evaluated actually meets the emissions limit. So, while incentives matter, some buildings simply need better retrofit options.
 ]
 
 // ---- 13: Monte Carlo -------------------------------------------------------
@@ -1377,11 +1356,15 @@
   ]
 ]
 #speaker-note[
-  [KT] Our data science contribution is matching real offices to ComStock, which cut prediction error by about 12% compared with pooling. Across the 81 at-risk offices, retrofits save owners about 39 million dollars over 20 years, yet the owner's cheapest option meets the 2030 limit for only 35.
+  [KT] So, what have we learned from all of this? From a data science perspective, our validation showed that matching buildings based on their physical and energy characteristics reduced prediction error by approximately 12% compared to pooling all eligible simulated buildings. It also improved our ability to identify whether a compliant retrofit exists.
 
-  For Boston, raising the ACP works slowly: even at 1,000 dollars a ton, only 50 would pick a compliant retrofit. Heat pump rebates could help, since heat pumps are most of the compliant picks. And 10 offices need retrofits beyond the ones we evaluated.
+  From a financial perspective, we found that retrofits can generate substantial long-term savings, but what's financially best for building owners doesn't always align with Boston's emissions targets.
 
-  Our comparison ranks modeled costs and compliance. It can't tell us what owners will actually choose.
+  This is where policy becomes important. While increasing compliance payments could help, other incentives, such as heat pump rebates, are also worth exploring.
+
+  Building on the limitations we just discussed, future work could validate our predictions against real retrofit outcomes, improve our matching methodology, and extend our analysis beyond office buildings.
+
+  Ultimately, our approach can help inform both investment and policy decisions.
 ]
 
 // ---- Bublik & Sweet P -----------------------------------------------------------------
@@ -1396,7 +1379,7 @@
     row-gutter: 8pt,
     image("img/IMG_4820.jpeg", width: 11.53846cm, height: 9cm, fit: "cover"), image("img/sweet-p.jpg", height: 9cm),
     text(size: 20pt, fill: navy)[*Mr. Bublik*, the 4th teammate],
-    text(size: 20pt, fill: navy)[*Sweet P*, the newest addition],
+    text(size: 20pt, fill: navy)[*Sweet P*, the fifth teammate],
   )
 })
 #speaker-note[
