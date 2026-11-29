@@ -541,15 +541,15 @@
   #takeaway[Not a database join: *retrofit effects transfer by matching, costs by component mapping.*]
 ]
 #speaker-note[
-  [KT] So how do we estimate the impact of a retrofit that hasn't happened yet? Every estimate answers four questions, each with different data.
+  [KT] So how do we actually estimate the impact of a retrofit that hasn't happened yet? To do that, we need to answer four questions.
 
-  What is the building? BERDO reports its size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
+  What do we know about the building? BERDO reports its size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
 
-  What would a retrofit do? ComStock simulates how upgrades change energy use, and we match each real building to similar simulated ones to borrow those effects.
+  How would a retrofit affect it? This is where ComStock comes in. By matching real buildings to similar simulated ones, we can estimate how each retrofit would change their energy consumption.
 
   What would it cost? The Buildings Technology Baseline gives installed costs and lifetimes, which we convert to 2025 dollars.
 
-  What does the future hold? Grid emissions factors from BERDO and Cambium, energy prices from the Annual Energy Outlook, and the EPA's social cost of carbon.
+  What does the future hold? Grid emissions factors from BERDO and Cambium, energy prices from the Annual Energy Outlook, and the EPA's social cost of carbon help us look 20 years ahead.
 
   Together, that's one row per building and retrofit option, and the matching is what links them.
 ]
@@ -1058,9 +1058,9 @@
   ]
 ]
 #speaker-note[
-  [KT] Looking beyond Farnsworth, we find that investing in a retrofit is cheaper than doing nothing for all 81 offices exceeding the projected 2030 emissions limit, from both perspectives.
+  [KT] Looking beyond Farnsworth, we find that, for all 81 offices exceeding the 2030 limit,  investing in a retrofit is cheaper than doing nothing from both the owner's and society's perspectives.
 
-  Over 20 years, these investments could generate 39 million dollars in savings for building owners and 103 million dollars in savings for society.
+  In fact, over 20 years, these investments could generate 39 million dollars in savings for building owners and 103 million dollars in savings for society.
 
   However, the cheapest option isn't always enough to meet the emissions limit. While 71 offices have a modeled compliant retrofit, only 35 would choose one based on the owner's costs. When we account for climate damages, that number increases to 46.
 
@@ -1159,11 +1159,11 @@
   ]
 ]
 #speaker-note[
-  [KT] So how high would the ACP need to be before meeting the limit becomes the cheapest choice? For each office with a compliant retrofit, we find its break-even payment.
+  [KT] To answer that question, we looked at how high the compliance payment would need to be for a compliant retrofit to become the cheapest option for each building. This is what we call the break-even ACP.
 
-  Even with no ACP, a compliant retrofit is cheapest for 29 offices. At today's 234 dollars a ton it's 35, and at 1,000 dollars a ton it's 50.
+  Even with no ACP, a compliant retrofit is cheapest for 29 offices. At today's 234 dollars a ton it's 35, and if we raised it to 1,000 dollars a ton it's 50.
 
-  The band at the top is offices where none of the retrofits we evaluated meets the limit, so a higher payment alone won't fix those. Incentives matter, but so do better retrofit options.
+  There's also another important detail. For 10 of these offices, none of the retrofits we evaluated actually meets the emissions limit. So, while incentives matter, some buildings simply need better retrofit options.
 ]
 
 // ---- 13: Monte Carlo -------------------------------------------------------
@@ -1356,11 +1356,15 @@
   ]
 ]
 #speaker-note[
-  [KT] Our data science contribution is matching real offices to ComStock, which cut prediction error by about 12% compared with pooling. Across the 81 at-risk offices, retrofits save owners about 39 million dollars over 20 years, yet the owner's cheapest option meets the 2030 limit for only 35.
+  [KT] So, what have we learned from all of this? From a data science perspective, our validation showed that matching buildings based on their physical and energy characteristics reduced prediction error by approximately 12% compared to pooling all eligible simulated buildings. It also improved our ability to identify whether a compliant retrofit exists.
 
-  For Boston, raising the ACP works slowly: even at 1,000 dollars a ton, only 50 would pick a compliant retrofit. Heat pump rebates could help, since heat pumps are most of the compliant picks. And 10 offices need retrofits beyond the ones we evaluated.
+  From a financial perspective, we found that retrofits can generate substantial long-term savings, but what's financially best for building owners doesn't always align with Boston's emissions targets.
 
-  Our comparison ranks modeled costs and compliance. It can't tell us what owners will actually choose.
+  This is where policy becomes important. While increasing compliance payments could help, other incentives, such as heat pump rebates, are also worth exploring.
+
+  Building on the limitations we just discussed, future work could validate our predictions against real retrofit outcomes, improve our matching methodology, and extend our analysis beyond office buildings.
+
+  Ultimately, our approach can help inform both investment and policy decisions.
 ]
 
 // ---- Bublik & Sweet P -----------------------------------------------------------------
