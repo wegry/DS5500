@@ -1385,7 +1385,7 @@
     columns: (auto, auto),
     column-gutter: 18pt,
     row-gutter: 8pt,
-    image("img/bublik.jpg", height: 9cm), image("img/sweet-p.jpg", height: 9cm),
+    image("img/IMG_4820.jpeg", width: 11.53846cm, height: 9cm, fit: "cover"), image("img/sweet-p.jpg", height: 9cm),
     text(size: 20pt, fill: navy)[*Mr. Bublik*, the 4th teammate],
     text(size: 20pt, fill: navy)[*Sweet P*, the newest addition],
   )
