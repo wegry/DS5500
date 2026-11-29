@@ -4,10 +4,12 @@ from pathlib import Path
 import duckdb
 import matplotlib.pyplot as plt
 
-# Project folders
-ROOT = Path(__file__).resolve().parent.parent
+# Report 1's three matching figures (matching_quality, emissions_sensitivity,
+# compliance_sensitivity). Report 1 is frozen as submitted, so rerunning this against the
+# current pipeline redraws them with newer data; kept for reference.
+ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "dbt" / "ds5500.duckdb"
-OUTPUT = ROOT / "report" / "figures"
+OUTPUT = Path(__file__).resolve().parent / "figures"
 
 OUTPUT.mkdir(parents=True, exist_ok=True)
 

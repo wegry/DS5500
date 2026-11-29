@@ -130,7 +130,7 @@ def _(Path):
     import sys
     import importlib
 
-    sys.path.insert(0, str(Path.cwd() / "src"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
     import comstock
     importlib.reload(comstock)
@@ -299,7 +299,7 @@ def _(all_validation):
 
 @app.cell
 def _(Path, all_validation):
-    results_dir = Path.cwd() / "results" / "comstock"
+    results_dir = Path(__file__).resolve().parent / "results" / "comstock"
     results_dir.mkdir(parents=True, exist_ok=True)
 
     all_validation.to_csv(results_dir / "upgrade_validation_summary.csv", index=False)
