@@ -597,7 +597,7 @@
       spacing: (10pt, 10pt),
       edge-stroke: 1pt + navy,
       mnode((0, 0), [① Real office], [from BERDO], <b>, fill: green-box),
-      mnode((1, 0), [② Filter], [same type and district-energy status], <f>),
+      mnode((1, 0), [② Filter], [compatible type, same district-energy status], <f>),
       mnode((2, 0), [③ Most similar], [size, EUI, fuel mix, stories], <d>),
       mnode((3, 0), [④ Keep 20], [weight closer matches more], <k>),
       mnode((4, 0), [⑤ Apply], [to the real building's own emissions], <r>, fill: green-box),
@@ -632,18 +632,18 @@
   #align(center, text(
     size: 12.5pt,
     fill: ink-2,
-  )[$b$ = real building, $c$ = simulated one, $A$ = floor area, $S$ = stories, $N_b$ = its 20 matches. $G_(b,f)$ = reported emissions from fuel $f$; $U$, $B$ = simulated use after / before the upgrade. $w_(b c) = 1 / (d(b,c) + 10^(-6))$ gives closer matches more weight.])
-  #v(1fr)
+  )[$b$ = BERDO building, $c$ = ComStock, $N_b$ = 20 matches; $A$ = floor area, $S$ = stories; $s_(b,f)$ = share of electricity, gas, district heating/cooling combined, or oil/propane; $G_(b,f)$ = reported emissions by fuel; $U/B$ = simulated post/pre use; $w_(b c) = 1 / (d(b,c) + 10^(-6))$.])
+  #v(2pt)
   #takeaway[We keep each building's *real* emissions and borrow only the *% change* from its simulated neighbors.]
 ]
 #speaker-note[
-  [KL] Here's how we make those predictions. We match each real BERDO office to simulated ComStock offices with similar floor area, energy use per square foot, fuel mix, and number of stories. We also account for district-energy use.
+  [KL] We match each eligible BERDO office to compatible ComStock models based on floor area, energy use per square foot, fuel mix, and number of stories.
 
-  We use absolute log ratios for size, energy intensity, and stories because relative differences matter more than absolute differences. For example, doubling the floor area produces the same distance regardless of the original building size.
+  We use absolute log ratios because relative differences matter more than absolute differences. For example, doubling the floor area produces the same distance regardless of the original building size.
 
-  We keep the twenty closest matches and give more weight to the most similar buildings. We then estimate how each retrofit changes energy consumption by fuel. For example, heat pumps might reduce gas consumption but increase electricity consumption.
+  We keep the twenty closest matches and give more weight to the most similar buildings.
 
-  Finally, we apply these weighted energy ratios to the real building's reported energy consumption and calculate its projected emissions. This allows us to estimate retrofit outcomes without directly observing them.
+  For each fuel, we calculate the ratio of weighted post-retrofit energy use to weighted baseline energy use. We then apply these ratios to estimate the real building's emissions after the retrofit. This allows us to capture fuel switching, such as decreased natural gas consumption and increased electricity consumption when installing heat pumps.
 ]
 
 // ---- 6. sensitivity to k ----------------------------------------------------
@@ -708,8 +708,6 @@
   [ZW] To test the matching, we hide each of the 618 simulated Boston offices in turn, treat it as a real building, predict its emissions reduction for all 23 retrofits, and compare with ComStock's known results.
 
   With 20 neighbors, the average error is 6.65 percentage points, about 12 percent lower than without matching, and more neighbors add little.
-
-  Why 20? Error drops fast up to about 6 neighbors and is pretty flat after that. 20 has the lowest average error and fewer big misses, though anything from about 6 to 24 performs about the same (k = 6 is only 0.2 points worse).
 
   More importantly, for simulated buildings over the limit, we correctly identify whether a compliant retrofit exists almost 89 percent of the time, versus 77 percent without matching.
 
@@ -1076,7 +1074,7 @@
   ]
 ]
 #speaker-note[
-  [??] Looking beyond Farnsworth, we find that investing in a retrofit is cheaper than doing nothing for all 81 offices exceeding the projected 2030 emissions limit, from both perspectives.
+  [KL] Looking beyond Farnsworth, we find that investing in a retrofit is cheaper than doing nothing for all 81 offices exceeding the projected 2030 emissions limit, from both perspectives.
 
   Over 20 years, these investments could generate 39 million dollars in savings for building owners and 103 million dollars in savings for society.
 
@@ -1249,76 +1247,16 @@
   #takeaway[This only tests the ranges we chose. It can't catch errors those ranges leave out.]
 ]
 #speaker-note[
-  [??] Our costs rest on assumptions, so we reran each office 5,000 times. Installation costs and energy prices come from their published low-to-high ranges, discount rates from ranges we assumed, and retrofit performance from our leave-one-out errors.
+  [KL] Our costs rest on assumptions, so we reran each office 5,000 times. Installation costs and energy prices come from their published low-to-high ranges, discount rates from ranges we assumed, and retrofit performance from our leave-one-out errors.
 
   Our pick stays cheapest in 75 percent of draws for owners and 80 percent for society. When it doesn't, it's usually a near-tie. Keeping the owner-side pick costs less than half a percent more over 20 years on average. The maximum building-level average relative regret is about 2 percent.
 
   This only tests the ranges we chose. One draw supplies the same percentile to each fuel price, with that percentile applied to the fuel's own range, so the prices are correlated rather than independently sampled. The performance errors come from simulations too. And it holds the ACP and BERDO's limits fixed.
 ]
 
-// ---- 14. Conclusion --------------------------------------------------------
-
-#s([Data-driven retrofit recommendations can guide policy], stop: 5)[
-
-  #let point(title, body) = {
-    text(size: 15pt, weight: "bold", fill: navy)[#title]
-    v(3pt)
-    text(size: 14pt)[#body]
-    v(8pt)
-  }
-
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 25pt,
-    {
-      text(size: 17pt, weight: "bold", fill: green-edge)[
-        What we learned
-      ]
-      v(10pt)
-      point(
-        [Decarbonization can pay off],
-        [Retrofits offer substantial long-term financial and societal savings.],
-      )
-      point(
-        [Incentives matter],
-        [Private financial interests do not always align with societal interests.],
-      )
-    },
-    {
-      text(size: 17pt, weight: "bold", fill: navy)[
-        Future work
-      ]
-      v(10pt)
-      point(
-        [Real-world validation],
-        [Validate predictions against observed retrofit outcomes.],
-      )
-      point(
-        [Building compatibility],
-        [Improve matching for buildings with unusual fuel mixes and expand available retrofit options.],
-      )
-      point(
-        [Broader applicability],
-        [Extend the framework beyond offices and incorporate budget and scheduling constraints.],
-      )
-    },
-  )
-  #v(1fr)
-  #takeaway[
-    Most offices over the limit have a compliant retrofit, but at today's ACP fewer than half of their owners would choose it.
-  ]
-]
-#speaker-note[
-  [KT] To wrap up, reducing emissions can generate substantial long-term savings, but owners' financial interests don't always line up with society's. Most offices over the limit have a compliant retrofit, yet at today's ACP fewer than half of their owners would choose it.
-
-  The most valuable extension would be validating against real retrofits, followed by better matching for unusual buildings, more retrofit options, and investment constraints.
-
-  Our data science challenge was estimating retrofit impacts on real buildings using simulated data. Our domain challenge was identifying investments that balance costs and BERDO compliance.
-]
-
 // ---- limitations (Report 2, Limitations) ----------------------------------------
 
-#s([Where we could be wrong], stop: 5)[
+#s([Limitations of our analysis], stop: 5)[
   #let limit(title, body) = block(
     width: 100%,
     inset: (left: 10pt, rest: 7pt),
@@ -1351,7 +1289,7 @@
     ),
     limit(
       [BERDO is self-reported],
-      [119 of 416 offices report no emissions. Going by energy use, about 57% of them are over the limit (vs. 35% of the ones we analyzed), so 81 is probably low.],
+      [119 of 416 offices report no emissions. Among excluded offices with available energy consumption data, about 57% exceed the limit (vs. 35% of the offices we analyzed), so 81 is likely low.],
     ),
     limit(
       [One decision, made once],
@@ -1362,15 +1300,77 @@
   #takeaway[Use these to find buildings worth a closer look. Anyone signing a contract needs a real audit first.]
 ]
 #speaker-note[
-  [TBD] Before we wrap up, here's where we could be wrong.
+  [TBD] These results have several limits. We lack contractor quotes and omit Mass Save rebates; BERDO also lacks commercial HVAC labels, and stories are estimates. Grid pathways are policy choices, and we model one 2027 decision without budgets or staged work. Among excluded offices, about 57% of those with energy data exceed the limit, suggesting the 81 at-risk offices may be an undercount. Treat these results as a screen for closer review, not an audit or investment plan.
+]
 
-  The biggest one is that we've never checked our predictions against a real retrofit, only against other simulations. Heat pump predictions are off by 4 to 15 points, and heat pumps are most of our compliant recommendations.
+// ---- 14. Conclusion --------------------------------------------------------
 
-  Our costs are benchmarks (BTB prices, no contractor quotes), and we left out Mass Save rebates, so heat pumps probably look more expensive than they really are. The match also can't see a building's HVAC system, and our story counts are estimates. BERDO's grid factors are a policy projection and could change.
+#s([Data-driven retrofit recommendations can guide policy], stop: 5)[
+  #let all-model-mae = float(loo.find(r => r.k == "all").mae_pp)
+  #let matched-mae = float(loo.find(r => r.k == "20").mae_pp)
+  #let mae-reduction = calc.round((1 - matched-mae / all-model-mae) * 100)
+  #let owner-outcomes = outcomes.find(r => r.scenario == "20 yr, owner")
+  #let at-risk-offices = int(owner-outcomes.acp_only) + int(owner-outcomes.retrofit_over) + int(owner-outcomes.retrofit_compliant)
+  #let owner-compliant = int(owner-outcomes.retrofit_compliant)
 
-  BERDO is self-reported too. 119 of 416 offices don't report emissions, and from their energy use they look more likely to be over the limit, so 81 is probably an undercount.
+  #let point(title, body) = {
+    text(size: 15pt, weight: "bold", fill: navy)[#title]
+    v(3pt)
+    text(size: 14pt)[#body]
+    v(8pt)
+  }
 
-  Finally, we make one decision in 2027 with no staging or budget. A multi-year plan would be the natural extension.
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 25pt,
+    {
+      text(size: 17pt, weight: "bold", fill: green-edge)[
+        What we learned
+      ]
+      v(10pt)
+      point(
+        [Matching improves predictions],
+        [Mean absolute prediction error fell about *#mae-reduction%* vs. pooling all eligible models.],
+      )
+      point(
+        [Retrofitting can pay off],
+        [About *\$39M* in modeled 20-year owner savings vs. no retrofit.],
+      )
+      point(
+        [Today's incentives fall short],
+        [The owner's cheapest option meets BERDO's 2030 limit for only *#owner-compliant* of *#at-risk-offices* at-risk offices.],
+      )
+    },
+    {
+      text(size: 17pt, weight: "bold", fill: navy)[
+        Future work
+      ]
+      v(10pt)
+      point(
+        [Real-world validation],
+        [Validate predictions against observed retrofit outcomes.],
+      )
+      point(
+        [Building compatibility],
+        [Improve matching for buildings with unusual fuel mixes and expand available retrofit options.],
+      )
+      point(
+        [Broader applicability],
+        [Extend the framework beyond offices and incorporate budget and scheduling constraints.],
+      )
+    },
+  )
+  #v(1fr)
+  #takeaway[
+    Most offices over the limit have a compliant retrofit, but at today's ACP fewer than half of their owners would choose it.
+  ]
+]
+#speaker-note[
+  [KT] Our data-science contribution is matching real offices to ComStock: in leave-one-out tests, it reduced mean absolute prediction error by about 12% versus pooling all eligible models. In the projected 20-year scenario, the 81 at-risk offices show about \$39 million in owner savings versus no retrofit, yet the owner's lowest-cost option meets the 2030 standard for only 35.
+
+  These are modeled estimates, not observed outcomes. Next, we should validate against real retrofits, improve matching for unusual buildings, and extend the analysis beyond offices.
+
+  The optimization compares modeled costs and compliance; it does not establish what owners will actually choose.
 ]
 
 // ---- Bublik & Sweet P -----------------------------------------------------------------
