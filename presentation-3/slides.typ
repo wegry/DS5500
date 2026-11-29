@@ -171,7 +171,7 @@
 #speaker-note[
   [KL] Our project is about a decision many Boston building owners face in the next few years: spend money upgrading their buildings, or keep paying the city for excess emissions? And the cheapest choice might not cut emissions enough to meet the standard.
 
-  Before we can compare those choices, we have to estimate what an upgrade would do to a real building's energy and emissions. That estimate is our data science problem; the cost comparison is our domain problem.
+  Before we can compare those choices, we have to estimate what an upgrade would do to a real building's energy and emissions. That estimate is our data science problem, and the cost comparison is our domain problem.
 ]
 
 // ---- 1b. glossary -----------------------------------------------------------
@@ -363,7 +363,7 @@
       v(2pt)
       text(size: 12pt, fill: ink-2)[
         2030 counts electricity at BERDO's projected factor. The retrofit is a
-        ComStock-based estimate, not an observed outcome.
+        Estimated from ComStock (we haven't seen this retrofit happen).
       ]
     },
   )
@@ -393,7 +393,7 @@
 
 // ---- 3b. prior work ---------------------------------------------------------
 
-#s([Earlier studies built their own simulations; ComStock lets us borrow them], stop: 1)[
+#s([Earlier studies had to simulate buildings themselves], stop: 1)[
   #let work(when, title, body) = block(
     width: 100%,
     height: 100%,
@@ -419,16 +419,16 @@
     work(
       [2016–2023],
       [Model whole cities],
-      [Urban energy models, including Boston's @reinhart-ubem-review @cerezo-modeling-boston, assign real buildings to archetypes their authors simulate. Studies of performance standards @bergfeld-dc-beps @andrews-bps-decarbonization estimate citywide potential, not each owner's choice.],
+      [Urban energy models, including Boston's @reinhart-ubem-review @cerezo-modeling-boston, assign real buildings to archetypes their authors simulate. Studies of performance standards @bergfeld-dc-beps @andrews-bps-decarbonization look at citywide potential instead of what each owner should do.],
     ),
     work(
       [2021 →],
       [ComStock],
-      [A national lab's simulations of U.S. commercial buildings: public since 2021, with retrofits since 2023 @comstock @parker-comstock. The simulation step, ready-made.],
+      [A national lab's simulations of U.S. commercial buildings: public since 2021, with retrofits since 2023 @comstock @parker-comstock. So we don't have to run the simulations ourselves.],
     ),
   ))
   #v(1fr)
-  #takeaway[Our contribution: *match each real BERDO office to ComStock* instead of simulating it, then rank its retrofits under an enacted standard.]
+  #takeaway[We *match each real BERDO office to ComStock* instead of simulating it, then rank its retrofits under an enacted standard.]
 ]
 #speaker-note[
   [ZW] Others have asked similar questions. The EU's cost-optimal method and a study of Italian offices pick retrofits by simulating a handful of typical buildings. Urban energy models, including one of Boston, assign real buildings to archetypes their authors simulate themselves. Studies of performance standards in D.C. and other U.S. cities estimate citywide potential rather than each owner's choice.
@@ -652,7 +652,7 @@
     },
   )
   #v(6pt)
-  #takeaway[Matching measurably helps. But this is error *between simulations*, not against real retrofits.]
+  #takeaway[Matching helps, though we've only measured that *against other simulations*.]
 ]
 #speaker-note[
   [ZW] To test the matching, we hide each of the 618 simulated Boston offices in turn, treat it as a real building, predict its emissions reduction for all 23 retrofits, and compare with ComStock's known results.
@@ -661,7 +661,7 @@
 
   More importantly, for simulated buildings over the limit, we correctly identify whether a compliant retrofit exists almost 89 percent of the time, versus 77 percent without matching.
 
-  The caveat: these are simulated buildings. Without observed retrofits, we can't say how accurate this is for real Boston offices.
+  The catch is that these are all simulated buildings. Without real retrofit data, we can't say how accurate this is for actual Boston offices.
 ]
 
 // ---- 8. the 20-year method, owner vs society --------------------------------
@@ -1174,7 +1174,7 @@
         table.header([*Input*], [*Range drawn from*]),
         table.hline(stroke: 0.5pt),
         [*Installation costs*], [BTB low–high range, per technology],
-        [*Energy prices*], [Low–high range; all fuels move together],
+        [*Energy prices*], [Low–high range (all fuels move together)],
         [*Discount rates*], [Assumed: 5–9% owner, 1–3% society],
         [*Retrofit performance*], [Leave-one-out errors between simulations],
         table.hline(stroke: 0.8pt),
@@ -1189,19 +1189,19 @@
       v(4pt)
       stability-bar([Society], 80, green-edge)
       v(8pt)
-      text(size: 13pt)[When it doesn't, the winner is close: keeping our pick costs *0.4%* more over 20 years on average (owner), at most *2%* for any office.]
+      text(size: 13pt)[When it doesn't, the winner's pretty close. Keeping our pick costs *0.4%* more over 20 years on average (owner), and at most *2%* for any office.]
     },
   )
 
   #v(1fr)
-  #takeaway[This tests the ranges we chose, not the model: it cannot catch errors those ranges leave out.]
+  #takeaway[This only tests the ranges we chose. It can't catch errors those ranges leave out.]
 ]
 #speaker-note[
   [??] Our costs rest on assumptions, so we reran each office 5,000 times. Installation costs and energy prices come from their published low-to-high ranges, discount rates from ranges we assumed, and retrofit performance from our leave-one-out errors.
 
-  Our pick stays cheapest in 75 percent of draws for owners and 80 percent for society. When it doesn't, it's usually losing to a near-tie: on average, keeping our pick costs owners less than half a percent more over 20 years, and at most about 2 percent for any office.
+  Our pick stays cheapest in 75 percent of draws for owners and 80 percent for society. When it doesn't, it's usually a near-tie. On average, keeping our pick costs owners less than half a percent more over 20 years, and at most about 2 percent for any office.
 
-  This only tests the ranges we chose. All fuel prices move together, so it doesn't capture electricity getting pricier relative to gas. The performance errors come from simulations, not real buildings. And it holds the ACP and BERDO's limits fixed.
+  This only tests the ranges we chose. All fuel prices move together, so it doesn't capture electricity getting pricier relative to gas. The performance errors come from simulations too. And it holds the ACP and BERDO's limits fixed.
 ]
 
 // ---- 14. Conclusion --------------------------------------------------------
@@ -1257,7 +1257,7 @@
   ]
 ]
 #speaker-note[
-  [KT] To conclude: reducing emissions can generate substantial long-term savings, but owners' financial interests don't always line up with society's. Most offices over the limit have a compliant retrofit, yet at today's ACP fewer than half of their owners would choose it.
+  [KT] To wrap up, reducing emissions can generate substantial long-term savings, but owners' financial interests don't always line up with society's. Most offices over the limit have a compliant retrofit, yet at today's ACP fewer than half of their owners would choose it.
 
   The most valuable extension would be validating against real retrofits, followed by better matching for unusual buildings, more retrofit options, and investment constraints.
 
@@ -1266,7 +1266,7 @@
 
 // ---- limitations (Report 2, Limitations) ----------------------------------------
 
-#s([What our estimates cannot tell us yet], stop: 5)[
+#s([Where we could be wrong], stop: 5)[
   #let limit(title, body) = block(
     width: 100%,
     inset: (left: 10pt, rest: 7pt),
@@ -1282,43 +1282,43 @@
     column-gutter: 24pt,
     row-gutter: 9pt,
     limit(
-      [Validated against simulations, not buildings],
-      [No observed post-retrofit outcomes. Heat pump predictions are off by 4–15 pct-pts, and a heat pump is the cheapest compliant option for 51 of 71 offices.],
+      [No real retrofits to check against],
+      [We only validated against other simulations. Heat pump predictions are off by 4–15 pct-pts, and a heat pump is the cheapest compliant option for 51 of 71 offices.],
     ),
     limit(
-      [Costs are benchmarks, not quotes],
-      [BTB technology prices scaled to matched simulations. No Mass Save rebates, so heat pump costs are likely overstated.],
+      [Costs are benchmarks],
+      [BTB technology prices scaled to matched simulations, with no contractor quotes. We left out Mass Save rebates, so heat pumps probably look pricier than they are.],
     ),
     limit(
-      [The match cannot see HVAC systems],
-      [BERDO has no commercial HVAC labels. Stories are estimated, and missing for 31 offices.],
+      [The match can't see HVAC systems],
+      [BERDO has no commercial HVAC labels. Stories are estimated (and missing for 31 offices).],
     ),
     limit(
-      [Grid assumptions are policy, not physics],
-      [BERDO's projected factors may be revised. Cambium 2024 predates the 2025 tax-credit changes.],
+      [Grid factors are policy choices],
+      [BERDO could revise its projected factors. Cambium 2024 came out before the 2025 tax-credit changes.],
     ),
     limit(
       [BERDO is self-reported],
-      [119 of 416 offices report no emissions. Of those with energy data, an estimated 57% are over the limit vs. 35% analyzed, so 81 is likely low.],
+      [119 of 416 offices report no emissions. Going by energy use, about 57% of them are over the limit (vs. 35% of the ones we analyzed), so 81 is probably low.],
     ),
     limit(
       [One decision, made once],
-      [One option chosen in 2027 and held for 20 years: no staging, budgets, or portfolios.],
+      [We pick one option in 2027 and hold it for 20 years. No staging, budgets or portfolios.],
     ),
   )
   #v(1fr)
-  #takeaway[Treat these as screening estimates: they show where to look closer, not what to sign.]
+  #takeaway[Use these to find buildings worth a closer look. Anyone signing a contract needs a real audit first.]
 ]
 #speaker-note[
-  [TBD] Before we close, here's what our estimates can't tell us yet.
+  [TBD] Before we wrap up, here's where we could be wrong.
 
-  Most importantly, we validated against simulations, not real retrofits. Heat pump predictions carry 4 to 15 points of error, and heat pumps are most of our compliant recommendations.
+  The biggest one is that we've never checked our predictions against a real retrofit, only against other simulations. Heat pump predictions are off by 4 to 15 points, and heat pumps are most of our compliant recommendations.
 
-  Our costs are benchmarks, not quotes, and leave out Mass Save rebates, so heat pumps are probably overstated. The match can't see HVAC systems, and stories are estimated. BERDO's grid factors are policy and may be revised.
+  Our costs are benchmarks (BTB prices, no contractor quotes), and we left out Mass Save rebates, so heat pumps probably look more expensive than they really are. The match also can't see a building's HVAC system, and our story counts are estimates. BERDO's grid factors are a policy projection and could change.
 
-  BERDO is self-reported: 119 of 416 offices report no emissions, and those look more likely to be over the limit, so our 81 is likely low.
+  BERDO is self-reported too. 119 of 416 offices don't report emissions, and from their energy use they look more likely to be over the limit, so 81 is probably an undercount.
 
-  And we make one decision in 2027, with no staging or budget. A multi-year roadmap would be the natural extension.
+  Finally, we make one decision in 2027 with no staging or budget. A multi-year plan would be the natural extension.
 ]
 
 // ---- Bublik & Sweet P -----------------------------------------------------------------
