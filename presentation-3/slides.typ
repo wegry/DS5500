@@ -235,6 +235,63 @@
 
 // ---- 2. the decision in one slide ------------------------------------------
 
+#s([From BERDO records to retrofit candidates], stop: 1)[
+  // Disclosure count exported with DuckDB: count(*) from the “Buildings & Campuses”
+  // sheet in data/raw/2026-berdo-data-disclosure-9.30.26.xlsx, as in stg_berdo__buildings.
+  #let disclosure = csv("data/berdo_disclosure_count.csv", row-type: dictionary).first().records
+  #let disclosure-label = disclosure.replace(regex("(\d)(\d{3})$"), captures => captures.captures.join(","))
+  #let offices = csv("../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
+  #let missing-emissions = int(offices.mixed_use_offices) - stats.matched
+  #let grid-drop = stats.over_limit_today - stats.over_limit
+  #let without-option = stats.over_limit - stats.with_compliant_option
+  #let entry(count, label) = block(
+    above: 15pt,
+    text(size: 15pt)[#text(weight: "bold", fill: navy)[#count] #label],
+  )
+  #let section(title, color, body) = block(width: 100%, {
+    text(size: 15pt, weight: "bold", fill: color)[#title]
+    v(7pt)
+    line(length: 100%, stroke: 0.6pt + color.lighten(40%))
+    v(2pt)
+    body
+  })
+  #let annotation(body) = block(
+    above: 15pt,
+    text(size: 12pt, fill: ink-2)[#body],
+  )
+  #v(-2pt)
+  #grid(
+    columns: (1fr, 1fr, 1fr),
+    column-gutter: 26pt,
+    align: left + top,
+    section([1. Cohort selection], navy, [
+      #entry(disclosure-label, [BERDO records])
+      #entry(offices.mixed_use_offices, [office or financial-office buildings with a BERDO ID])
+      #entry(stats.matched, [offices reporting emissions and matched to ComStock])
+      #annotation[#missing-emissions offices excluded because emissions were missing]
+    ]),
+    section([2. Emissions screening], c-blue, [
+      #entry(stats.over_limit_today, [offices above the 2030 limit at today’s grid factor])
+      #entry(stats.over_limit, [above the limit with BERDO’s projected grid factor])
+      #annotation[#grid-drop offices fall below the limit as the grid decarbonizes]
+    ]),
+    section([3. Retrofit feasibility], green-edge, [
+      #entry(stats.over_limit, [offices above the projected limit screened for retrofits])
+      #entry(stats.with_compliant_option, [have at least one modeled retrofit that meets the standard])
+      #entry(without-option, [have no modeled retrofit that meets the standard])
+    ]),
+  )
+  #v(16pt)
+  #takeaway[Our optimization focuses on the 81 offices projected to exceed the 2030 emissions limit.]
+]
+#speaker-note[
+  #let disclosure = csv("data/berdo_disclosure_count.csv", row-type: dictionary).first().records
+  #let disclosure-label = disclosure.replace(regex("(\d)(\d{3})$"), captures => captures.captures.join(","))
+  #let grid-drop = stats.over_limit_today - stats.over_limit
+  #let without-option = stats.over_limit - stats.with_compliant_option
+  [KT] From #disclosure-label BERDO records, we keep office and financial-office properties with IDs and emissions data, then match #stats.matched offices to ComStock. With no retrofit and the same 2030 limit, #stats.over_limit_today offices exceed it using today’s electricity factor, versus #stats.over_limit with BERDO's projected factor. That lower factor alone brings #grid-drop below the limit; energy use is unchanged. Of the #stats.over_limit still over, #stats.with_compliant_option have a modeled retrofit that meets the limit; #without-option do not. An available option is not necessarily the least-cost choice.
+]
+
 #s([#stats.over_limit of #stats.matched Boston offices must pay or retrofit by 2030], stop: 1)[
   #set text(size: 15pt)
   #grid(
@@ -249,11 +306,6 @@
       text(
         fill: ink-2,
       )[Cheap now. Grows as the limit steps down every five years: 3.2 → 2.4 → 1.6 → 0.8 → 0 kg/ft² @berdo-standards.]
-      v(6pt)
-      text(
-        size: 13pt,
-        fill: ink-2,
-      )[#stats.over_limit are over the limit as BERDO will count emissions in 2030, with its projected grid factor @berdo-grid; #stats.over_limit_today at today's.]
     },
     text(size: 24pt, fill: muted)[vs.],
     {
@@ -280,13 +332,11 @@
     },
   )
   #v(1fr)
-  #takeaway[Retrofitting costs more up front and saves every year after. *So the answer depends on how far ahead you look.*]
+  #takeaway[Retrofitting requires an upfront investment but can reduce future energy and compliance costs. *So the answer depends on how far ahead you look.*]
 ]
 
 #speaker-note[
-  [KT] Now that we've introduced BERDO, let's look at what this means for building owners. Of the 297 office buildings in our analysis, 81 will be above the 2030 limit as BERDO counts emissions in 2030. At today's grid factor it would be 99, but by 2030 BERDO counts each kilowatt-hour of electricity as about 15 percent cleaner, because the state's renewable standard rises.
-
-  Their owners face a choice. They can invest in upgrades, such as better insulation, LED lighting, or heat pumps, to reduce their emissions. Or they can continue operating above the limit and make an Alternative Compliance Payment
+  [KT] Owners face a choice. They can invest in upgrades, such as better insulation, LED lighting, or heat pumps, to reduce their emissions. Or they can continue operating above the limit and make an Alternative Compliance Payment
   of 234 for every metric ton of excess emissions each year. The important distinction is that retrofits require an upfront investment, while ACPs are recurring and can increase as emissions limits become stricter.
 
   So the question we're trying to answer is: which option is more cost-effective, and does the cheapest option actually reduce emissions enough to meet the standard?
