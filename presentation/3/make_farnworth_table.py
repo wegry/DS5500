@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 # Paths relative to this script
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT.parent / "dbt" / "analysis_outputs" / "farnsworth_106476_options.csv"
+DATA = ROOT.parents[1] / "dbt" / "analysis_outputs" / "farnsworth_106476_options.csv"
 OUT = ROOT / "img"
 OUT.mkdir(parents=True, exist_ok=True)
 

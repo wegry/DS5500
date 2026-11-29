@@ -3,11 +3,11 @@
 // rebuilt here so figures and numbers come straight from the pipeline outputs.
 //
 // Build (from the repo root; --root lets the deck read dbt/ outputs and seeds):
-//   PDF : typst compile --root . presentation-3/slides.typ presentation-3/slides.pdf
+//   PDF : typst compile --root . presentation/3/slides.typ presentation/3/slides.pdf
 //         (add `--input backup=true` to include the backup slide after the references)
 //   PPTX: uvx --from touying touying compile --root . --format pptx \
-//           presentation-3/slides.typ --output presentation-3/slides.pptx
-// Refresh the numbers first with `uv run python presentation-3/make_data.py`.
+//           presentation/3/slides.typ --output presentation/3/slides.pptx
+// Refresh the numbers first with `uv run python presentation/3/make_data.py`.
 //
 // The PPTX holds one rendered image per slide plus the speaker notes, so edit here,
 // not in PowerPoint. Notes are tagged with who presents: [KT], [ZW], [KL].
@@ -25,27 +25,27 @@
 #let stats = json("data/stats.json")
 #let outcomes = csv("data/outcomes.csv", row-type: dictionary)
 // 20-year outcomes under the illustrative grid and price scenarios (dbt/seeds/energy_scenarios.csv)
-#let scen = csv("../dbt/analysis_outputs/energy_scenario_outcomes.csv", row-type: dictionary)
+#let scen = csv("../../dbt/analysis_outputs/energy_scenario_outcomes.csv", row-type: dictionary)
 #let case = csv("data/case_study.csv", row-type: dictionary)
-#let breakeven = csv("../dbt/analysis_outputs/breakeven_acp.csv", row-type: dictionary).map(r => float(
+#let breakeven = csv("../../dbt/analysis_outputs/breakeven_acp.csv", row-type: dictionary).map(r => float(
   r.breakeven_acp_usd_per_t,
 ))
-#let standards = csv("../dbt/seeds/berdo_emissions_standards.csv", row-type: dictionary).filter(r => (
+#let standards = csv("../../dbt/seeds/berdo_emissions_standards.csv", row-type: dictionary).filter(r => (
   r.building_use == "Office"
 ))
 // k-sensitivity of the cheapest compliant pick, with 5-year energy bills (dbt/financial_k_sensitivity.py).
 // report/data/financial_k_summary.csv is an older run without energy costs; don't use it here.
-#let ksens = csv("../dbt/analysis_outputs/financial_k_summary.csv", row-type: dictionary)
+#let ksens = csv("../../dbt/analysis_outputs/financial_k_summary.csv", row-type: dictionary)
 // leave-one-out validation of the matching on ComStock offices (dbt models analysis_loo_*)
-#let loo = csv("../dbt/analysis_outputs/loo_k_summary.csv", row-type: dictionary)
-#let lootest = csv("../dbt/analysis_outputs/loo_tests.csv", row-type: dictionary)
+#let loo = csv("../../dbt/analysis_outputs/loo_k_summary.csv", row-type: dictionary)
+#let lootest = csv("../../dbt/analysis_outputs/loo_tests.csv", row-type: dictionary)
 // Farnsworth's options over 2030-2034 (undiscounted 5-year screen)
 #let farn = csv("data/farnsworth_options.csv", row-type: dictionary)
 #let case-row(id) = case.find(r => r.upgrade_id == str(id))
 #let farn-row(id) = farn.find(r => r.upgrade_id == str(id))
 
 #let case-results = csv(
-  "../dbt/analysis_outputs/case_study_106476.csv",
+  "../../dbt/analysis_outputs/case_study_106476.csv",
   row-type: dictionary,
 )
 
@@ -237,7 +237,7 @@
 // ---- 2. the decision in one slide ------------------------------------------
 
 #s([From BERDO records to retrofit candidates], stop: 1)[
-  #let counts = csv("../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
+  #let counts = csv("../../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
   #let missing-emissions = int(counts.mixed_use_offices) - stats.matched
   #let grid-drop = stats.over_limit_today - stats.over_limit
   #let entry(count, label) = block(
@@ -276,7 +276,7 @@
   #takeaway[Our analysis covers the #stats.over_limit offices still over the limit with BERDO's projected factor.]
 ]
 #speaker-note[
-  #let counts = csv("../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
+  #let counts = csv("../../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
   [KL] BERDO's disclosure has #money(counts.berdo_records).trim("$") records. We keep the office and financial-office buildings with a BERDO ID and reported emissions, and match #stats.matched of them to ComStock.
 
   With no retrofit, #stats.over_limit_today of those are over the 2030 limit at today's grid factor. BERDO's projected factor counts electricity as cleaner by 2030, which alone brings #(stats.over_limit_today - stats.over_limit) of them under (their energy use doesn't change). That leaves #stats.over_limit offices, and those are the ones we focus on.
