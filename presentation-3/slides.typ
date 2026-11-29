@@ -271,8 +271,8 @@
       #annotation[#missing-emissions offices excluded because emissions were missing]
     ]),
     section([2. Emissions screening], c-blue, [
-      #entry(stats.over_limit_today, [offices above the 2030 limit at today’s grid factor])
-      #entry(stats.over_limit, [above the limit with BERDO’s projected grid factor])
+      #entry(stats.over_limit_today, [offices above the 2030 limit at today's grid factor])
+      #entry(stats.over_limit, [above the limit with BERDO's projected grid factor])
       #annotation[#grid-drop offices fall below the limit as the grid decarbonizes]
     ]),
     section([3. Retrofit feasibility], green-edge, [
@@ -289,7 +289,7 @@
   #let disclosure-label = disclosure.replace(regex("(\d)(\d{3})$"), captures => captures.captures.join(","))
   #let grid-drop = stats.over_limit_today - stats.over_limit
   #let without-option = stats.over_limit - stats.with_compliant_option
-  [KT] From #disclosure-label BERDO records, we keep office and financial-office properties with IDs and emissions data, then match #stats.matched offices to ComStock. With no retrofit and the same 2030 limit, #stats.over_limit_today offices exceed it using today’s electricity factor, versus #stats.over_limit with BERDO's projected factor. That lower factor alone brings #grid-drop below the limit; energy use is unchanged. Of the #stats.over_limit still over, #stats.with_compliant_option have a modeled retrofit that meets the limit; #without-option do not. An available option is not necessarily the least-cost choice.
+  [KL] From #disclosure-label BERDO records, we keep office and financial-office properties with IDs and emissions data, then match #stats.matched offices to ComStock. With no retrofit and the same 2030 limit, #stats.over_limit_today offices exceed it using today's electricity factor, versus #stats.over_limit with BERDO's projected factor. That lower factor alone brings #grid-drop below the limit; energy use is unchanged. Of the #stats.over_limit still over, #stats.with_compliant_option have a modeled retrofit that meets the limit; #without-option do not. An available option is not necessarily the least-cost choice.
 ]
 
 #s([#stats.over_limit of #stats.matched Boston offices must pay or retrofit by 2030], stop: 1)[
@@ -619,7 +619,7 @@
       d(b,c) = underbrace(abs(ln A_b/A_c), "size")
       + underbrace(abs(ln "EUI"_b/"EUI"_c), "energy per ft²")
       + underbrace(1/2 sum_f abs(s_(b,f) - s_(c,f)), "fuel mix")
-      + underbrace(abs(ln S_b/S_c), "stories")
+      + underbrace(abs(ln S_b/S_c), "stories; 0 if missing")
     $],
 
     text(size: 13pt, weight: "bold", fill: green-edge)[PREDICT],
@@ -637,13 +637,13 @@
   #takeaway[We keep each building's *real* emissions and borrow only the *% change* from its simulated neighbors.]
 ]
 #speaker-note[
-  [KL] Here's how we make those predictions. We match each real BERDO office to simulated ComStock offices that look similar in size, energy use per square foot, fuel mix, and number of stories. We also make sure they have the same district-energy use status.
+  [KL] Here's how we make those predictions. We match each real BERDO office to simulated ComStock offices with similar floor area, energy use per square foot, fuel mix, and number of stories. We also account for district-energy use.
 
-  We compare size, energy use and stories as log ratios because what matters is relative difference: a 50,000 versus 100,000 square foot building is as far apart as 500,000 versus a million. The absolute value makes half the size and double the size count the same, and it puts all three on one unit-free scale next to the fuel-mix term, which runs from zero to one.
+  We use absolute log ratios for size, energy intensity, and stories because relative differences matter more than absolute differences. For example, doubling the floor area produces the same distance regardless of the original building size.
 
-  We keep the twenty closest matches and give more weight to the ones that are most similar. Then we look at how an upgrade changes energy use in those simulations. For example, heat pumps might reduce gas use but increase electricity use.
+  We keep the twenty closest matches and give more weight to the most similar buildings. We then estimate how each retrofit changes energy consumption by fuel. For example, heat pumps might reduce gas consumption but increase electricity consumption.
 
-  We combine the changes for each fuel across the matches and apply them to the real building's reported emissions. So we're not copying a simulated building's final result. We're borrowing the estimated change to predict what might happen to the real building.
+  Finally, we apply these weighted energy ratios to the real building's reported energy consumption and calculate its projected emissions. This allows us to estimate retrofit outcomes without directly observing them.
 ]
 
 // ---- 6. sensitivity to k ----------------------------------------------------
@@ -1224,7 +1224,7 @@
         table.header([*Input*], [*Range drawn from*]),
         table.hline(stroke: 0.5pt),
         [*Installation costs*], [BTB low–high range, per technology],
-        [*Energy prices*], [Low–high range (all fuels move together)],
+        [*Energy prices*], [Low–high range, shared fuel-price percentile],
         [*Discount rates*], [Assumed: 5–9% owner, 1–3% society],
         [*Retrofit performance*], [Leave-one-out errors between simulations],
         table.hline(stroke: 0.8pt),
@@ -1239,7 +1239,7 @@
       v(4pt)
       stability-bar([Society], 80, green-edge)
       v(8pt)
-      text(size: 13pt)[When it doesn't, the winner's pretty close. Keeping our pick costs *0.4%* more over 20 years on average (owner), and at most *2%* for any office.]
+      text(size: 13pt)[When it doesn't, the winner's pretty close. Keeping our owner-side pick costs *0.4%* more over 20 years on average; the maximum building-level average relative regret is about *2%*.]
     },
   )
 
@@ -1249,9 +1249,9 @@
 #speaker-note[
   [??] Our costs rest on assumptions, so we reran each office 5,000 times. Installation costs and energy prices come from their published low-to-high ranges, discount rates from ranges we assumed, and retrofit performance from our leave-one-out errors.
 
-  Our pick stays cheapest in 75 percent of draws for owners and 80 percent for society. When it doesn't, it's usually a near-tie. On average, keeping our pick costs owners less than half a percent more over 20 years, and at most about 2 percent for any office.
+  Our pick stays cheapest in 75 percent of draws for owners and 80 percent for society. When it doesn't, it's usually a near-tie. Keeping the owner-side pick costs less than half a percent more over 20 years on average. The maximum building-level average relative regret is about 2 percent.
 
-  This only tests the ranges we chose. All fuel prices move together, so it doesn't capture electricity getting pricier relative to gas. The performance errors come from simulations too. And it holds the ACP and BERDO's limits fixed.
+  This only tests the ranges we chose. One draw supplies the same percentile to each fuel price, with that percentile applied to the fuel's own range, so the prices are correlated rather than independently sampled. The performance errors come from simulations too. And it holds the ACP and BERDO's limits fixed.
 ]
 
 // ---- 14. Conclusion --------------------------------------------------------
