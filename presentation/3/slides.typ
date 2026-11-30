@@ -1212,12 +1212,12 @@
         inset: (x: 6pt, y: 4pt),
         stroke: none,
         table.hline(stroke: 0.8pt),
-        table.header([*Input*], [*Range drawn from*]),
+        table.header([*Input*], [*Sampling method*]),
         table.hline(stroke: 0.5pt),
-        [*Installation costs*], [BTB low–high range, per technology],
-        [*Energy prices*], [Low–high range (all fuels move together)],
-        [*Discount rates*], [Assumed: 5–9% owner, 1–3% society],
-        [*Retrofit performance*], [Leave-one-out errors between simulations],
+        [*Installation costs*], [Triangular, BTB cost ranges per technology],
+        [*Energy prices*], [Triangular, shared percentile across fuels],
+        [*Discount rates*], [Triangular, assumed 5–9% owner /#linebreak()1–3% society],
+        [*Retrofit performance*], [Empirical sampling of signed LOO residuals],
         table.hline(stroke: 0.8pt),
       )
       v(4pt)
