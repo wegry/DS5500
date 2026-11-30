@@ -1245,10 +1245,10 @@
       text(
         size: 13pt,
         fill: ink-2,
-      )[*Held fixed:* the ACP and BERDO's limits, and real-building response assumptions. Rebates are excluded.]
+      )[*Other assumptions:* We follow existing BERDO emissions standards, ACP rates, and projected electricity emissions factors without randomly varying them. Rebates are excluded.]
     },
     {
-      text(size: 16pt, weight: "bold", fill: navy)[Draws where our pick stays cheapest]
+      text(size: 16pt, weight: "bold", fill: navy)[Recommendation stability]
       v(4pt)
       stability-bar([Owner], 75, c-blue)
       v(4pt)
@@ -1261,7 +1261,7 @@
   )
 
   #v(1fr)
-  #takeaway[This only tests the ranges we chose. It can't catch errors those ranges leave out.]
+  #takeaway[The preferred retrofit may change, but the financial impact of keeping our original recommendation remains small on average.]
 ]
 #speaker-note[
   [KL] To understand how uncertainty affects our recommendations, we ran 5,000 simulations for each office, varying installation costs, energy prices, discount rates, and estimated retrofit performance.
