@@ -707,7 +707,7 @@
 
 // ---- 8. the 20-year method, owner vs society --------------------------------
 
-#s([Emissions have different costs for owners and society], stop: 3)[
+#s([#text(tracking: -0.8pt)[We compare 20-year retrofit costs from owner and societal perspectives]], stop: 3)[
   #set text(size: 14pt)
   #grid(
     columns: (1.2fr, 1fr),
