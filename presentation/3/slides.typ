@@ -708,7 +708,7 @@
 #s([Emissions have different costs for owners and society], stop: 3)[
   #set text(size: 14pt)
   #grid(
-    columns: (1fr, auto),
+    columns: (1.2fr, 1fr),
     column-gutter: 18pt,
     align: (left + horizon, center + horizon),
     text(
@@ -716,12 +716,16 @@
     )[For each office we rank *24 alternatives* (23 retrofits + no retrofit) by 20-year cost, and keep both the *cheapest overall* and the *cheapest under the 2030 limit*.],
     block(inset: 6pt, radius: 6pt, stroke: 0.6pt + rule, text(size: 15pt)[
       $
-        "Cost" = underbrace(C_"equipment", "install + replace" \ "− value left at yr 20")
-        + sum_(t=1)^(20) (overbrace(E_t, "energy bills" \ "in year" t) + overbrace(P_t, "emissions cost" \ "in year" t)) / underbrace((1+r)^t, "future dollars" \ "count less")
+        "Cost" = C_"equipment" + sum_(t=1)^(20) (E_t + M_t + P_t) / (1+r)^t
       $
     ]),
   )
-  #v(2pt)
+  #v(8pt)
+  #align(center, text(size: 11.5pt, fill: ink-2)[
+    $C_"equipment"$ = present value of installation and replacement costs minus residual value; $E_t$ = annual energy cost; \
+    $M_t$ = annual operation and maintenance cost; $P_t$ = annual emissions cost; $r$ = discount rate; $t$ = year of analysis (1–20).
+  ])
+  #v(8pt)
   #figure(
     table(
       columns: (auto, 1fr, 1fr),
