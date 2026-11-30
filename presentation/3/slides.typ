@@ -469,7 +469,7 @@
 // One column per question the estimate answers: its sources, then what they contribute.
 #let qcol(accent, question, sources, gives) = block(
   width: 100%,
-  height: 5.9cm,
+  height: 5.5cm,
   inset: (left: 10pt, rest: 8pt),
   radius: (right: 4pt),
   stroke: (left: 4pt + accent, rest: 0.6pt + rule),
@@ -722,17 +722,17 @@
       $
     ]),
   )
-  #v(8pt)
+  #v(6pt)
   #align(center, text(size: 11.5pt, fill: ink-2)[
     $C_"equipment"$ = present value of installation and replacement costs minus residual value; $E_t$ = annual energy cost; \
     $M_t$ = annual operation and maintenance cost; $P_t$ = annual emissions cost; $r$ = discount rate; $t$ = year of analysis (1–20).
   ])
-  #v(8pt)
+  #v(6pt)
   #figure(
-    table(
-      columns: (auto, 1fr, 1fr),
+    text(size: 13.5pt, table(
+      columns: (auto, 0.8fr, 1.2fr),
       align: (left, left, left),
-      inset: (x: 8pt, y: 3pt),
+      inset: (x: 8pt, y: 5pt),
       table.hline(stroke: 0.8pt),
       table.header([], [Owner's view], [Society's view]),
       table.hline(stroke: 0.5pt),
@@ -750,7 +750,7 @@
       [2% (consistent with the carbon damage estimate)],
 
       table.hline(stroke: 0.8pt),
-    ),
+    )),
     caption: [EN 15459 global cost @en15459, as in the EU cost-optimal method @eu-cost-optimal. Equipment lifetimes from BTB @btb.],
   )
   #v(1fr)
