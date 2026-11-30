@@ -756,11 +756,11 @@
   ]
 ]
 #speaker-note[
-  [KL] For each building we compare 24 alternatives, the 23 retrofits and doing nothing, and keep both the cheapest overall and the cheapest that meets the 2030 limit. Total cost over 20 years follows the European global cost method: equipment, minus its value left at the end, plus energy bills and emissions costs, with future dollars discounted.
+  [KL] For each building, we compare 24 alternatives: 23 retrofits and no retrofit; and keep both the cheapest overall and the cheapest that meets the 2030 limit, if one exists. Our 20-year cost calculation follows the European global cost method. It includes installation, equipment replacement, energy bills, maintenance, and emissions costs, subtracting the remaining equipment value at the end and discounting future costs.
 
-  The key difference is how we value emissions. Owners pay 234 dollars a ton, but only above their limit. Emissions below it still do damage, so for society we use the EPA's social cost of carbon, 281 dollars a ton in 2025 dollars, on all emissions. We leave the ACP out of society's cost, since it's money moving from the owner to the city.
+  The key difference is how we value emissions. Owners pay 234 dollars per ton, but only above their limit. Emissions below the limit still cause damage, so for society, we use the EPA's social cost of carbon, equivalent to 281 dollars per ton in 2025 dollars, on all emissions. We exclude ACPs from society's cost because they are financial transfers from the owner to the city.
 
-  So the two views can recommend very different retrofits.
+  We also use different discount rates: 7% for owners and 2% for society. These differences can lead to very different retrofit recommendations.
 ]
 
 // ---- 9. answer: BERDO's grid factor and energy prices -------------------------
