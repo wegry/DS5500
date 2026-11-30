@@ -1261,16 +1261,14 @@
   )
 
   #v(1fr)
-  #takeaway[The preferred retrofit may change, but the financial impact of keeping our original recommendation remains small on average.]
+  #takeaway[The preferred retrofit may change, but keeping the original recommendation adds little cost on average.]
 ]
 #speaker-note[
-  [KL] To understand how uncertainty affects our recommendations, we ran 5,000 simulations for each office, varying installation costs, energy prices, discount rates, and estimated retrofit performance.
+  [KL] To test the stability of our recommendations, we ran 5,000 simulations for each of the 81 offices. We used triangular distributions for installation costs, energy prices, and discount rates, and sampled prediction errors from our leave-one-out validation.
 
-  On average, our original recommendation remains the cheapest in 75% of simulations for owners and 80% for society.
+  Retrofitting remains the cheapest choice in virtually all simulations. The original retrofit recommendation remains cheapest in 75% of draws for owners and 80% for society. Even when the preferred retrofit changes, keeping our original recommendation adds only about 0.4% to owner costs on average.
 
-  Across all simulations, keeping our original recommendation costs owners only about 0.4% more on average than switching to the cheapest option in each simulation. For any individual office, this average additional cost is about 2% or less.
-
-  However, these results depend on our assumptions. We sample fuel prices together rather than independently, estimate performance uncertainty from simulated buildings, and keep the ACP and emissions limits fixed.
+  These results depend on our selected uncertainty ranges. Fuel prices are sampled together rather than independently, and performance uncertainty comes from simulated rather than real buildings.
 ]
 
 // ---- limitations (Report 2, Limitations) ----------------------------------------
