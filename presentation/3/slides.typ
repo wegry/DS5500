@@ -1205,14 +1205,25 @@
 } else {
   societal-retrofit-share
 }
+#let projected-financial-buildings = csv(
+  "../../dbt/analysis_outputs/monte_carlo_20yr/building_summary.csv",
+  row-type: dictionary,
+).filter(r => r.scenario == "projected" and r.perspective == "financial")
+#let financial-regret-ratios = projected-financial-buildings.map(building => {
+  let original-option = option-summary.find(option => (
+    option.scenario == building.scenario
+    and option.perspective == building.perspective
+    and option.berdo_id == building.berdo_id
+    and option.upgrade_id == building.original_upgrade_id
+  ))
+  100 * float(building.mean_regret_usd) / float(original-option.mean_global_cost_usd)
+})
+#let average-relative-regret = financial-regret-ratios.sum() / financial-regret-ratios.len()
+#let highest-average-relative-regret = calc.max(..financial-regret-ratios)
 
-#s([Retrofitting remains the cheapest choice in over #calc.round(least-cost-retrofit-share, digits: 2)% of draws], stop: 5)[
+#s([Retrofitting remains cheaper than no retrofit under uncertainty], stop: 5)[
   #let stability-bar(label, pct, color) = {
-    grid(
-      columns: (1fr, auto),
-      align: horizon,
-      text(size: 14pt)[#label], text(size: 22pt, weight: "bold", fill: color)[#pct%],
-    )
+    text(size: 14pt)[#label: *#pct%* of draws]
     v(2pt)
     box(width: 100%, {
       rect(width: 100%, height: 14pt, radius: 2pt, fill: rgb("#eaeaea"), stroke: none)
@@ -1248,20 +1259,20 @@
       )[*Other assumptions:* We follow existing BERDO emissions standards, ACP rates, and projected electricity emissions factors without randomly varying them. Rebates are excluded.]
     },
     {
-      text(size: 16pt, weight: "bold", fill: navy)[Recommendation stability]
+      text(size: 16pt, weight: "bold", fill: navy)[Original retrofit remains cheapest]
       v(4pt)
       stability-bar([Owner], 75, c-blue)
       v(4pt)
       stability-bar([Society], 80, green-edge)
-      v(8pt)
-      text(
-        size: 13pt,
-      )[Keeping the original owner recommendation costs approximately *0.4%* more on average. For every office, the average additional cost is about *2%* or less.]
+      v(4pt)
+      text(size: 16pt, weight: "bold", fill: navy)[Relative financial regret]
+      v(4pt)
+      text(size: 13pt)[Keeping the original retrofit adds *#calc.round(average-relative-regret, digits: 1)%* to costs on average across all offices. The highest average for an individual office is approximately *#calc.round(highest-average-relative-regret)%*.]
     },
   )
 
   #v(1fr)
-  #takeaway[The preferred retrofit may change, but keeping the original recommendation adds little cost on average.]
+  #takeaway[Some form of retrofit is cheaper than no retrofit in over *#calc.round(least-cost-retrofit-share, digits: 2)% of draws*, on average across offices.]
 ]
 #speaker-note[
   [KL] To test the stability of our recommendations, we ran 5,000 simulations for each of the 81 offices. We used triangular distributions for installation costs, energy prices, and discount rates, and sampled prediction errors from our leave-one-out validation.
