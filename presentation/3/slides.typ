@@ -188,50 +188,59 @@
   },
 )
 
+// a group label above a stack of glossary terms
+#let group(name) = text(size: 12pt, weight: "bold", fill: ink-2, tracking: 0.06em, upper(name))
+
 #s([Eight terms we use throughout])[
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 26pt,
-    row-gutter: 14pt,
-    term(
-      [BERDO],
-      [Boston's Building Emissions Reduction and Disclosure Ordinance. Large buildings report energy yearly and must stay under emissions limits that step down to zero by 2050.],
+    stack(
+      spacing: 10pt,
+      group[Policy: the rules owners face],
+      term(
+        [BERDO],
+        [Boston's Building Emissions Reduction and Disclosure Ordinance. Large buildings report energy yearly and must stay under emissions limits that step down to zero by 2050.],
+      ),
+      term(
+        [ACP],
+        [Alternative Compliance Payment: \$#stats.acp_usd_per_t per ton of CO#sub[2]e over the limit, every year. The "pay" option.],
+      ),
+      term(
+        [RPS],
+        [Renewable Portfolio Standard: Massachusetts' required share of new renewable power. 27% now, 40% by 2030.],
+      ),
+      term(
+        [Grid emissions factor],
+        [kg CO#sub[2]e per kWh of electricity. BERDO's falls as the state's renewable requirement (RPS) rises.],
+      ),
     ),
-    term(
-      [ComStock],
-      [A national lab's simulations of U.S. commercial buildings, with energy use before and after each of dozens of retrofits.],
-    ),
-
-    term(
-      [Emissions intensity & EUI],
-      [kg CO#sub[2]e per ft² per year: what BERDO limits. The office limit is 5.3 now and 3.2 from 2030. Energy Use Intensity (EUI) measures energy consumption per ft² per year.],
-    ),
-    term(
-      [Global cost],
-      [Total cost over 20 years: equipment, energy bills and emissions cost, with future dollars discounted (EN 15459).],
-    ),
-
-    term(
-      [ACP],
-      [Alternative Compliance Payment: \$#stats.acp_usd_per_t per ton of CO#sub[2]e over the limit, every year. The "pay" option.],
-    ),
-    term(
-      [Grid emissions factor],
-      [kg CO#sub[2]e per kWh of electricity. BERDO's falls as the state's renewable requirement (RPS) rises.],
-    ),
-
-    term(
-      [Retrofit package],
-      [An upgrade to the building: LED lighting, insulation, windows, heat pumps. A package bundles several.],
-    ),
-    term(
-      [RPS],
-      [Renewable Portfolio Standard: Massachusetts' required share of new renewable power. 27% now, 40% by 2030.],
+    stack(
+      spacing: 10pt,
+      group[Data: what we know about each building],
+      term(
+        [ComStock],
+        [A national lab's simulations of U.S. commercial buildings, with energy use before and after each of dozens of retrofits.],
+      ),
+      term(
+        [Emissions intensity & EUI],
+        [kg CO#sub[2]e per ft² per year: what BERDO limits. The office limit is 5.3 now and 3.2 from 2030. Energy Use Intensity (EUI) measures energy consumption per ft² per year.],
+      ),
+      v(10pt),
+      group[Decision: what an owner chooses between],
+      term(
+        [Retrofit package],
+        [An upgrade to the building: LED lighting, insulation, windows, heat pumps. A package bundles several.],
+      ),
+      term(
+        [Global cost],
+        [Total cost over 20 years: equipment, energy bills and emissions cost, with future dollars discounted (EN 15459).],
+      ),
     ),
   )
 ]
 #speaker-note[
-  [KL] Before we start, a few terms we'll use a lot. BERDO is Boston's emissions rule for larger buildings. It limits emissions per square foot. The ACP is a payment for emissions above that limit, and paying it is one way to meet BERDO obligations. A retrofit package combines upgrades, like insulation or heat pumps. ComStock is the national lab's simulation data we borrow retrofit effects from. Global cost means comparing costs over 20 years. And the grid emissions factor tells us how much carbon is counted for electricity use.
+  [KL] Before we start, a few terms we'll use a lot, grouped by policy, data and the decision. On the policy side, BERDO is Boston's emissions rule for larger buildings. It limits emissions per square foot. The ACP is a payment for emissions above that limit, and paying it is one way to meet BERDO obligations. The grid emissions factor tells us how much carbon is counted for electricity use, and it falls as the state's renewable standard rises. For data, ComStock is the national lab's simulation data we borrow retrofit effects from. And for the decision, a retrofit package combines upgrades, like insulation or heat pumps, and global cost means comparing costs over 20 years.
 ]
 
 // ---- 3. case study: building and missing outcome -------------------------
@@ -495,7 +504,7 @@
         qcol(
           green-edge,
           [What would a retrofit do?],
-          ([ComStock simulations @comstock],),
+          ([ComStock simulations @comstock], [EnergyPlus physics models, 2018 weather]),
           [Change in energy by fuel for each of 23 retrofits],
         ),
         [],
@@ -545,7 +554,7 @@
 
   What do we know about the building? BERDO reports its size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
 
-  How would a retrofit affect it? This is where ComStock comes in. By matching real buildings to similar simulated ones, we can estimate how each retrofit would change their energy consumption.
+  How would a retrofit affect it? This is where ComStock comes in. The national lab samples realistic offices from building-stock data and runs each one through EnergyPlus, a physics-based energy model, with 2018 weather, once as-is and once per retrofit. By matching real buildings to similar simulated ones, we can estimate how each retrofit would change their energy consumption.
 
   What would it cost? The Buildings Technology Baseline gives installed costs and lifetimes, which we convert to 2025 dollars.
 
@@ -667,7 +676,7 @@
           fill: c-blue,
         )[$k = 20$: #at("20")])),
       )),
-      caption: [Leave-one-out validation on 618 simulated Boston offices: hide one, predict its emissions reduction for each of the 23 retrofits, and compare with ComStock's known result.],
+      caption: [Leave-one-out validation on 618 simulated Boston offices: treat one as if it were real, predict its emissions reduction for each of the 23 retrofits from the other 617, and compare with its own simulated result.],
     ),
     {
       set text(size: 14.5pt)
@@ -683,7 +692,7 @@
   #takeaway[Matching helps, though we've only measured that *against other simulations*.]
 ]
 #speaker-note[
-  [ZW] To test the matching, we hide each of the 618 simulated Boston offices in turn, treat it as a real building, predict its emissions reduction for all 23 retrofits, and compare with ComStock's known results.
+  [ZW] To test the matching, we take each of the 618 simulated Boston offices in turn and pretend we don't know its retrofit results, as if it were a real BERDO building. We match it to the other 617, predict its emissions reduction for all 23 retrofits, and compare with what ComStock actually simulated for it.
 
   With 20 neighbors, the average error is 6.65 percentage points, about 12 percent lower than without matching, and more neighbors add little.
 
