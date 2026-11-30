@@ -483,8 +483,10 @@
   ],
 )
 
-#s([#text(tracking: -1.2pt)[We integrate multiple data sources to estimate retrofit costs and outcomes]], stop: 2)[
+#s([We combine real building data with simulations to estimate retrofit costs and emissions], stop: 2)[
   #set text(size: 15pt)
+  #v(-25pt)
+  #set figure(gap: 3pt)
   #figure(
     {
       grid(
@@ -510,14 +512,14 @@
         [],
         qcol(
           c-orange,
-          [Installation costs],
+          [Equipment and installation costs],
           ([BTB component costs @btb], [GDP price deflator @bea-deflator]),
           [Installed cost (low / mid / high), lifetimes, 2025 \$],
         ),
         [],
         qcol(
           c-blue,
-          [Energy and emissions projections],
+          [Future energy and emissions costs],
           (
             [BERDO grid factor @berdo-grid],
             [Cambium 2024 grid @cambium],
@@ -528,11 +530,11 @@
         ),
       )
       // bracket joining the four columns, with a stem down to the result
-      v(-4pt)
+      v(-10pt)
       block(width: 100%, height: 7pt, stroke: (left: 0.8pt + navy, right: 0.8pt + navy, bottom: 0.8pt + navy))
       v(-17pt)
       align(center, block(width: 0.8pt, height: 10pt, fill: navy))
-      v(-17pt)
+      v(-21pt)
       align(center, block(
         inset: 8pt,
         radius: 4pt,
@@ -546,8 +548,8 @@
     },
     caption: [Data sources and their roles in the retrofit analysis.],
   )
-  #v(1fr)
-  #takeaway[Not a database join: *retrofit effects transfer by matching, costs by component mapping.*]
+  #v(-4pt)
+  #takeaway[We estimate retrofit performance through *building matching* \ and installation costs through *component mapping*.]
 ]
 #speaker-note[
   [KT] So how do we actually estimate the impact of a retrofit that hasn't happened yet? To do that, we need to answer four questions.
