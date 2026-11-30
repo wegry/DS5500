@@ -483,7 +483,7 @@
   ],
 )
 
-#s([Four questions, each answered by different data], stop: 2)[
+#s([#text(tracking: -1.2pt)[We integrate multiple data sources to estimate retrofit costs and outcomes]], stop: 2)[
   #set text(size: 15pt)
   #figure(
     {
@@ -492,7 +492,7 @@
         columns: (1fr, 2.1cm, 1fr, 10pt, 1fr, 10pt, 1fr),
         qcol(
           navy,
-          [What is the building?],
+          [Building characteristics],
           ([BERDO disclosures @berdo], [Footprints, parcels @boston-buildings @boston-parcels]),
           [Floor area, energy by fuel, emissions, stories],
         ),
@@ -503,21 +503,21 @@
         )[k-nearest \ neighbor \ match \ #text(size: 24pt)[⟶]]),
         qcol(
           green-edge,
-          [What would a retrofit do?],
+          [Retrofit performance],
           ([ComStock simulations @comstock], [EnergyPlus physics models, 2018 weather]),
           [Change in energy by fuel for each of 23 retrofits],
         ),
         [],
         qcol(
           c-orange,
-          [What would it cost?],
+          [Installation costs],
           ([BTB component costs @btb], [GDP price deflator @bea-deflator]),
           [Installed cost (low / mid / high), lifetimes, 2025 \$],
         ),
         [],
         qcol(
           c-blue,
-          [What does the future hold?],
+          [Energy and emissions projections],
           (
             [BERDO grid factor @berdo-grid],
             [Cambium 2024 grid @cambium],
@@ -544,7 +544,7 @@
           )[projected emissions · installed cost · energy bill · ACP]],
       ))
     },
-    caption: [Sources behind each estimate, by the question they answer (dbt pipeline: github.com/wegry/DS5500).],
+    caption: [Data sources and their roles in the retrofit analysis.],
   )
   #v(1fr)
   #takeaway[Not a database join: *retrofit effects transfer by matching, costs by component mapping.*]
