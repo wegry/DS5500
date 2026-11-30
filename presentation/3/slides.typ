@@ -1203,7 +1203,7 @@
     columns: (1.15fr, 1fr),
     column-gutter: 25pt,
     {
-      text(size: 16pt, weight: "bold", fill: navy)[What we varied, 5,000 draws per office]
+      text(size: 16pt, weight: "bold", fill: navy)[Uncertainty analysis (5,000 draws per office)]
       v(6pt)
       set text(size: 13pt)
       table(
