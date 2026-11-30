@@ -885,24 +885,31 @@
 #let musd(r) = m2(float(r.global_cost_mid_usd) / 1e6)
 
 #s([Back to Farnsworth: cutting emissions also minimizes costs], stop: 4)[
+  // one row per retrofit, top to bottom; demand-controlled ventilation shows the two views splitting
   #let opts = (
-    (15, [Heat pump boiler], green),
-    (55, [LED lighting + heat pumps], c-blue),
-    (21, [Air-handler recovery], c-orange),
+    (15, [Heat pump boiler]),
+    (55, [LED lighting + heat pumps]),
+    (21, [Air-handler recovery]),
+    (20, [Demand-controlled ventilation]),
   )
+  // same colors as the owner/society bars on the portfolio and Monte Carlo slides
   #let lenses = (
-    ("financial", [Owner]),
-    ("societal", [Society]),
+    ("financial", [Owner], c-blue),
+    ("societal", [Society], green-edge),
   )
-  #let xs = range(lenses.len())
-  #let swatch(c, t) = (
-    box(
-      baseline: 1pt,
-      rect(width: 11pt, height: 11pt, radius: 2pt, fill: c),
-    )
-      + h(4pt)
-      + t
+  #let ys = range(opts.len()).rev()
+  #let saving(id, who) = float(
+    case-results.find(r => r.upgrade_id == str(id) and r.perspective == who).savings_vs_no_upgrade_usd,
   )
+  #let meets(id) = case-results.find(r => r.upgrade_id == str(id)).meets_standard_at_start == "true"
+  #let swatch(c, t) = box(baseline: 1pt, circle(radius: 5pt, fill: c)) + h(4pt) + t
+  #let label-box(t) = box(fill: white, inset: (x: 2pt, y: 1pt), text(size: 11pt, fill: ink, t))
+  // $261k below a million, $1.26M above, with a true minus for losses
+  #let usd(x) = {
+    let a = calc.abs(x)
+    let body = if a >= 1e6 { m2(a / 1e6) } else { "$" + str(calc.round(a / 1000)) + "k" }
+    if x < 0 { "−" + body } else { body }
+  }
 
   #grid(
     columns: (1.35fr, 1fr),
@@ -911,49 +918,45 @@
       {
         align(center, text(
           size: 11pt,
-          opts.map(((_, name, color)) => swatch(color, name)).join(h(10pt)),
+          lenses.map(((_, name, color)) => swatch(color, name)).join(h(10pt)),
         ))
         v(-2pt)
+        show: lq.set-tick(inset: 0pt, outset: 0pt)
         chart(lq.diagram(
-          width: 13cm,
-          height: 5.4cm,
-          xlim: (-0.6, 1.6),
-          ylim: (0, 1450),
-          ylabel: [Savings vs. no retrofit (\$ thousands)],
-          xaxis: (
-            ticks: xs.zip(lenses.map(l => l.at(1))),
+          width: 8.6cm,
+          height: 5.3cm,
+          xlim: (-480, 1680),
+          ylim: (-1, opts.len() - 0.4),
+          // every dot carries its value, so there is no x axis; the zero line stays
+          xaxis: (hidden: true),
+          yaxis: (
+            ticks: ys.zip(opts.map(((id, name)) => align(right, [
+              #name \ #text(size: 10pt, fill: muted)[#if meets(id) [meets 2030 limit] else [over 2030 limit]]
+            ]))),
             subticks: none,
+            mirror: none,
+            stroke: none,
           ),
-          yaxis: (subticks: none, exponent: 0),
           grid: none,
+          // zero line stops above its note
+          lq.plot((0, 0), (-0.55, opts.len() - 0.4), stroke: 1pt + muted, mark: none),
+          lq.place(0, -0.75, text(size: 10pt, fill: muted)[\$0 = no retrofit]),
           ..opts
-            .enumerate()
-            .map(((j, (id, name, color))) => {
-              let vals = lenses.map(l => {
-                let r = case-results.find(r => r.upgrade_id == str(id) and r.perspective == l.at(0))
-                float(r.savings_vs_no_upgrade_usd) / 1000
-              })
+            .zip(ys)
+            .map((((id, _), y)) => {
+              // plotted in $ thousands, labelled in dollars
+              let (o, so) = lenses.map(((who, ..)) => saving(id, who))
+              let (ox, sx) = (o / 1000, so / 1000)
               (
-                lq.bar(
-                  xs,
-                  vals,
-                  offset: (j - 1) * 0.25,
-                  width: 0.23,
-                  fill: color,
-                  stroke: none,
-                ),
-                ..xs.map(i => lq.place(
-                  i + (j - 1) * 0.25,
-                  vals.at(i),
-                  align: bottom,
-                  pad(y: 3pt, text(size: 11pt, fill: ink)[
-                    #calc.round(vals.at(i))k
-                  ]),
-                )),
+                lq.plot((ox, sx), (y, y), stroke: 3pt + rule, mark: none),
+                lq.plot((ox,), (y,), stroke: none, mark: "o", mark-size: 10pt, color: c-blue),
+                lq.plot((sx,), (y,), stroke: none, mark: "o", mark-size: 10pt, color: green-edge),
+                // a white box lets the labels sit over the zero line
+                lq.place(ox, y, align: right, pad(right: 7pt, label-box(usd(o)))),
+                lq.place(sx, y, align: left, pad(left: 7pt, label-box(usd(so)))),
               )
             })
             .flatten(),
-          lq.hlines(0, stroke: 1.2pt + ink),
         ))
       },
       caption: [
@@ -981,6 +984,8 @@
   [ZW] Back to 24 Farnsworth Street. The cheapest option for both the owner and society is a heat pump boiler with electric backup.
 
   It costs about 515 thousand dollars to install, but over 20 years it saves the owner 261 thousand dollars compared with doing nothing, and society about 1.26 million.
+
+  On all four of these, society comes out further ahead than the owner. Demand-controlled ventilation, at the bottom, shows the two views splitting: it costs the owner about 84 thousand dollars but roughly breaks even for society, and it doesn't get Farnsworth under the limit.
 
   It also cuts projected 2030 emissions by about 56 percent, well under the limit. Here, owner and society line up. Across the portfolio, they often don't.
 ]
