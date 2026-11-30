@@ -1182,10 +1182,31 @@
 
 // ---- 13: Monte Carlo -------------------------------------------------------
 
-#s([How stable are our retrofit recommendations?], stop: 5)[
-  // From dbt/analysis_outputs/monte_carlo_20yr (projected scenario, 5,000 draws, 81 offices):
-  // building_summary.csv's probability_original_stays_cheapest and mean_regret_usd, the latter
-  // as a share of the pick's mean_global_cost_usd in option_summary.csv.
+// From dbt/analysis_outputs/monte_carlo_20yr (projected scenario, 5,000 draws, 81 offices):
+// The no-upgrade option's probability_cheapest is averaged across offices for each perspective.
+#let option-summary = csv(
+  "../../dbt/analysis_outputs/monte_carlo_20yr/option_summary.csv",
+  row-type: dictionary,
+)
+#let projected-no-upgrade = option-summary.filter(r => (
+  r.scenario == "projected" and r.upgrade_id == "0"
+))
+#let retrofit-cheapest-share(rows) = 100 * (
+  1 - rows.map(r => float(r.probability_cheapest)).sum() / rows.len()
+)
+#let financial-retrofit-share = retrofit-cheapest-share(
+  projected-no-upgrade.filter(r => r.perspective == "financial"),
+)
+#let societal-retrofit-share = retrofit-cheapest-share(
+  projected-no-upgrade.filter(r => r.perspective == "societal"),
+)
+#let least-cost-retrofit-share = if financial-retrofit-share < societal-retrofit-share {
+  financial-retrofit-share
+} else {
+  societal-retrofit-share
+}
+
+#s([Retrofitting remains the cheapest choice in over #calc.round(least-cost-retrofit-share, digits: 2)% of draws], stop: 5)[
   #let stability-bar(label, pct, color) = {
     grid(
       columns: (1fr, auto),
