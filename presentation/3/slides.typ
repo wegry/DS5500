@@ -412,11 +412,13 @@
 ]
 #speaker-note[
   #let counts = csv("../../dbt/analysis_outputs/berdo_figure_counts.csv", row-type: dictionary).first()
-  [KT] Farnsworth isn't alone. BERDO's disclosure has #money(counts.berdo_records).trim("$") records. We keep the office buildings that report emissions and match #stats.matched of them to ComStock. With no retrofit, #stats.over_limit_today are over the 2030 limit at today's grid factor. BERDO's projected factor counts electricity as cleaner by 2030, which alone brings #(stats.over_limit_today - stats.over_limit) of them under, so #stats.over_limit are left.
+  [KT] Farnsworth isn't alone in this problem. BERDO's dataset has #money(counts.berdo_records).trim("$") records. We keep the #stats.matched office buildings that report emissions and match them to ComStock. 
+  
+  Of those, #stats.over_limit_today exceed the 2030 limit at today's electricity emissions factor. However, by 2030, BERDO counts electricity as cleaner, bringing #(stats.over_limit_today - stats.over_limit) of those buildings under the limit. That leaves us with #stats.over_limit offices.
 
-  Those owners have a choice. They can pay the Alternative Compliance Payment, #stats.acp_usd_per_t dollars for every ton over the limit, every year, and the limit keeps stepping down. Or they can retrofit, which costs more up front but cuts energy bills and payments after that.
+  The owners have 2 options. They can pay the yearly Alternative Compliance Payment, #stats.acp_usd_per_t dollars for every ton over the limit, as the limit becomes stricter over time, or they can invest in a retrofit, which costs more up front but can reduce future energy bills and compliance payments.
 
-  So which is cheaper, and does the cheapest choice actually meet the limit?
+  So which option is cheaper in the long run, and does it actually get the building below the limit?
 ]
 
 // ---- 3b. prior work ---------------------------------------------------------
@@ -554,15 +556,15 @@
 #speaker-note[
   [KT] So how do we actually estimate the impact of a retrofit that hasn't happened yet? To do that, we need to answer four questions.
 
-  What do we know about the building? BERDO reports its size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
+  First, what do we know about the building? The BERDO dataset reports size, energy use and emissions, and the city's footprints and roof heights give us its number of stories.
 
-  How would a retrofit affect it? This is where ComStock comes in. The national lab samples realistic offices from building-stock data and runs each one through EnergyPlus, a physics-based energy model, with 2018 weather, once as-is and once per retrofit. By matching real buildings to similar simulated ones, we can estimate how each retrofit would change their energy consumption.
+  Second, how would a retrofit affect it? This is where ComStock comes in. The National Laboratory of the Rockies samples realistic offices from building-stock data and runs each one through EnergyPlus, a physics-based energy model, once as-is and once per retrofit. By matching real buildings to similar simulated ones, we can estimate how each retrofit would change their energy consumption.
 
-  What would it cost? The Buildings Technology Baseline gives installed costs and lifetimes, which we convert to 2025 dollars.
+  Now, what would the retrofit cost? The Buildings Technology Baseline gives equipment lifetimes and installation costs, which we convert to 2025 dollars.
 
-  What does the future hold? Grid emissions factors from BERDO and Cambium, energy prices from the Annual Energy Outlook, and the EPA's social cost of carbon help us look 20 years ahead.
+  Finally, what does the future hold? Grid emissions factors from BERDO and Cambium, energy prices from the Annual Energy Outlook, and the EPA's social cost of carbon help us look 20 years ahead.
 
-  Together, that's one row per building and retrofit option, and the matching is what links them.
+  Together, these data sources give us one row per building and retrofit option, with projected emissions and costs. The matching is what allows us to connect real buildings to simulated retrofit outcomes.
 ]
 
 // ---- 5. matching ------------------------------------------------------------
@@ -758,9 +760,9 @@
   ]
 ]
 #speaker-note[
-  [KL] For each building, we compare 24 alternatives: 23 retrofits and no retrofit; and keep both the cheapest overall and the cheapest that meets the 2030 limit, if one exists. Our 20-year cost calculation follows the European global cost method. It includes installation, equipment replacement, energy bills, maintenance, and emissions costs, subtracting the remaining equipment value at the end and discounting future costs.
+  [KT] For each building, we compare 24 alternatives: 23 retrofits and no retrofit. We then keep both the cheapest option overall and the cheapest that meets the 2030 limit, if one exists. Our 20-year cost calculation follows the European global cost method. It includes installation, equipment replacement, energy bills, maintenance, and emissions costs, subtracting the remaining equipment value at the end and discounting future costs.
 
-  The key difference is how we value emissions. Owners pay 234 dollars per ton, but only above their limit. Emissions below the limit still cause damage, so for society, we use the EPA's social cost of carbon, equivalent to 281 dollars per ton in 2025 dollars, on all emissions. We exclude ACPs from society's cost because they are financial transfers from the owner to the city.
+  The key difference is how we value emissions. Owners pay 234 dollars per ton, but only above BERDO's limit. Emissions below the limit still cause damage, so for society, we use the EPA's social cost of carbon, equivalent to 281 dollars per ton in 2025 dollars, on all emissions. We exclude ACPs from society's cost because they are financial transfers from the owner to the city.
 
   We also use different discount rates: 7% for owners and 2% for society. These differences can lead to very different retrofit recommendations.
 ]
@@ -1078,7 +1080,7 @@
   ]
 ]
 #speaker-note[
-  [KT] Looking beyond Farnsworth, we find that, for all 81 offices exceeding the 2030 limit,  investing in a retrofit is cheaper than doing nothing from both the owner's and society's perspectives.
+  [KT] Looking beyond Farnsworth, we find that, for all 81 offices exceeding the 2030 limit, investing in a retrofit is cheaper than doing nothing from both the owner's and society's perspectives.
 
   In fact, over 20 years, these investments could generate 39 million dollars in savings for building owners and 103 million dollars in savings for society.
 
