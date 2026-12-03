@@ -1,0 +1,334 @@
+berdo:
+  type: repository
+  author: City of Boston
+  title: Building Emissions Reduction and Disclosure Ordinance (BERDO)
+  date: 2026-09-30
+  url:
+    value: https://data.boston.gov/dataset/building-emissions-reduction-and-disclosure-ordinance
+    date: 2026-10-09
+
+comstock:
+  type: repository
+  author: National Laboratory of the Rockies
+  title: ComStock 2025 Release 3
+  date: 2025-11
+  url:
+    value: https://data.openei.org/s3_viewer?bucket=oedi-data-lake&prefix=nrel-pds-building-stock%2Fend-use-load-profiles-for-us-building-stock%2F2025%2Fcomstock_amy2018_release_3%2F
+    date: 2026-11-24
+
+atb:
+  type: web
+  author: National Laboratory of the Rockies
+  title: Annual Technology Baseline
+  url:
+    value: https://atb.nlr.gov
+    date: 2026-10-06
+
+aeo:
+  type: report
+  author: U.S. Energy Information Administration
+  title: Annual Energy Outlook 2026
+  date: 2026-04
+  url:
+    value: https://www.eia.gov/outlooks/aeo/
+    date: 2026-11-07
+
+cambium:
+  type: repository
+  author:
+    - "Gagnon, P."
+    - "Sanchez Perez, P. A."
+    - "Florez, J."
+    - "Morris, J."
+    - "Llerena Velasquez, M."
+    - "Eisenman, J."
+  title: Cambium 2024 Data
+  publisher: National Laboratory of the Rockies
+  url:
+    value: https://scenarioviewer.nlr.gov
+    date: 2026-11-07
+
+egrid:
+  type: web
+  author: U.S. Environmental Protection Agency
+  title: Emissions & Generation Resource Integrated Database (eGRID)
+  url:
+    value: https://www.epa.gov/egrid
+    date: 2026-10-06
+
+berdo-standards:
+  type: web
+  author: City of Boston
+  title: Building Emissions Reduction and Disclosure Ordinance
+  url:
+    value: https://www.boston.gov/departments/environment/berdo
+    date: 2026-10-17
+
+btb:
+  type: repository
+  author:
+    - "Moore, Nathan"
+    - "Wilson, Eric"
+    - "Butrico, Mark"
+    - "Langevin, Jared"
+    - "Ciraulo, Rebecca"
+  title: 2024 Buildings Technology Baseline
+  date: 2024-09-30
+  url:
+    value: https://data.openei.org/submissions/8342
+    date: 2026-10-18
+
+berdo-acp:
+  type: article
+  author: City of Boston
+  title: My Building is Above its Emissions Limit, What Can I Do Now?
+  date: 2026-09-02
+  url:
+    value: https://www.boston.gov/news/my-building-above-its-emissions-limit-what-can-i-do-now
+    date: 2026-10-22
+
+boston-buildings:
+  type: repository
+  author: City of Boston Planning Department
+  title: Boston Buildings with Roof Breaks
+  date: 2025-09-29
+  url:
+    value: https://data.boston.gov/dataset/boston-buildings-with-roof-breaks
+    date: 2026-11-20
+
+boston-parcels:
+  type: repository
+  author: City of Boston
+  title: Parcels (2025)
+  date: 2025-09-04
+  url:
+    value: https://data.boston.gov/dataset/parcels-2025
+    date: 2026-11-20
+
+boston-assessment:
+  type: repository
+  author: City of Boston Assessing Department
+  title: Property Assessment, FY2026
+  date: 2025-12-26
+  url:
+    value: https://data.boston.gov/dataset/property-assessment
+    date: 2026-11-22
+
+bea-deflator:
+  type: repository
+  author: U.S. Bureau of Economic Analysis
+  title: "Gross Domestic Product: Implicit Price Deflator (A191RD3A086NBEA)"
+  publisher: Federal Reserve Bank of St. Louis (FRED)
+  date: 2026-09-30
+  url:
+    value: https://fred.stlouisfed.org/series/A191RD3A086NBEA
+    date: 2026-11-22
+
+dbt:
+  type: web
+  author: dbt Labs
+  title: "dbt: Data Build Tool, version 2.0.8"
+  url:
+    value: https://www.getdbt.com
+    date: 2026-11-23
+
+omb-a4:
+  type: report
+  author: U.S. Office of Management and Budget
+  title: "Circular A-4: Regulatory Analysis"
+  date: 2003-09-17
+  url:
+    value: https://georgewbush-whitehouse.archives.gov/omb/circulars/a004/a-4.html
+    date: 2026-11-21
+
+omb-m2515:
+  type: report
+  author: "Vought, Russell T."
+  title: "M-25-15: Recission and Reinstatement of Circular A-4"
+  publisher: U.S. Office of Management and Budget
+  date: 2025-02-12
+  url:
+    value: https://www.whitehouse.gov/wp-content/uploads/2025/03/M-25-15-Recission-and-Reinstatement-of-Circular-A-4.pdf
+    date: 2026-11-21
+
+epa-scghg:
+  type: report
+  author: U.S. Environmental Protection Agency
+  title: "Report on the Social Cost of Greenhouse Gases: Estimates Incorporating Recent Scientific Advances"
+  date: 2023-11
+  url:
+    value: https://www.epa.gov/system/files/documents/2023-12/epa_scghg_2023_report_final.pdf
+    date: 2026-11-21
+
+eu-cost-optimal:
+  type: legislation
+  author: European Commission
+  title: "Commission Delegated Regulation (EU) No 244/2012 Supplementing Directive 2010/31/EU by Establishing a Comparative Methodology Framework for Calculating Cost-Optimal Levels of Minimum Energy Performance Requirements"
+  date: 2012-01-16
+  url:
+    value: https://eur-lex.europa.eu/eli/reg_del/2012/244/oj
+    date: 2026-11-21
+
+berdo-grid:
+  type: report
+  author: City of Boston
+  title: "BERDO Policies & Procedures, Version 4 (adopted by the BERDO Review Board), Appendix B: Projected Grid Emissions Factors"
+  date: 2026-04-13
+  url:
+    value: https://www.boston.gov/sites/default/files/file/2026/04/2026%20Draft%20Policies%20and%20Procedures%20Final.pdf
+    date: 2026-11-07
+
+ma-rps:
+  type: legislation
+  author: Massachusetts Department of Energy Resources
+  title: "225 CMR 14.07: Renewable Energy Portfolio Standard, Class I Minimum Standard"
+  url:
+    value: https://www.law.cornell.edu/regulations/massachusetts/225-CMR-14-07
+    date: 2026-11-07
+
+eia-prices:
+  type: web
+  author: U.S. Energy Information Administration
+  title: "Electric Power Annual 2025, Table 2.10, and Massachusetts natural gas prices (n3020ma3)"
+  url:
+    value: https://www.eia.gov/electricity/annual/
+    date: 2026-10-28
+
+doer-oil:
+  type: web
+  author: Massachusetts Department of Energy Resources
+  title: Home heating oil price survey
+  url:
+    value: https://www.mass.gov/info-details/a-guide-to-household-heating-costs-in-massachusetts
+    date: 2026-10-28
+
+omb-m2527:
+  type: report
+  author: "Clark, Jeffrey B."
+  title: 'M-25-27: Guidance Implementing Section 6 of Executive Order 14154, Entitled "Unleashing American Energy"'
+  publisher: U.S. Office of Management and Budget
+  date: 2025-05-05
+  url:
+    value: https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-27-Guidance-Implementing-Section-6-of-Executive-Order-14154-Entitled-Unleashing-American-Energy.pdf
+    date: 2026-11-21
+
+luddeni-office-retrofits:
+  type: article
+  author:
+    - "Luddeni, Giacomo"
+    - "Krarti, Moncef"
+    - "Pernigotto, Giovanni"
+    - "Gasparella, Andrea"
+  title: "An analysis methodology for large-scale deep energy retrofits of existing building stocks: Case study of the Italian office building"
+  parent:
+    type: periodical
+    title: Sustainable Cities and Society
+    volume: 41
+  page-range: 296-311
+  date: 2018
+  serial-number:
+    doi: 10.1016/j.scs.2018.05.038
+
+andrews-bps-decarbonization:
+  type: article
+  author:
+    - "Andrews, Abigail"
+    - "Jain, Rishee K."
+  title: "Evaluating building decarbonization potential in U.S. cities under emissions based building performance standards and load flexibility requirements"
+  parent:
+    type: periodical
+    title: Journal of Building Engineering
+    volume: 76
+  page-range: "107375"
+  date: 2023
+  serial-number:
+    doi: 10.1016/j.jobe.2023.107375
+
+bergfeld-dc-beps:
+  type: article
+  author:
+    - "Bergfeld, Katie"
+    - "Mathew, Paul"
+    - "Duer-Balkind, Marshall"
+    - "Perakis, James"
+    - "Noori khah, Pegah"
+    - "Walter, Travis"
+    - "Held, Andrew"
+  title: "Making Data-Driven Policy Decisions for the Nation's First Building Energy Performance Standards"
+  parent:
+    type: proceedings
+    title: ACEEE Summer Study on Energy Efficiency in Buildings
+    organization: ACEEE
+  date: 2020
+  serial-number:
+    doi: 10.20357/B7831V
+  url:
+    value: https://www.osti.gov/biblio/1756403
+    date: 2026-11-24
+
+parker-comstock:
+  type: report
+  author:
+    - "Parker, Andrew"
+    - "Horsey, Henry"
+    - "Dahlhausen, Matthew"
+    - "Praprost, Marlena"
+    - "CaraDonna, Christopher"
+    - "LeBar, Amy"
+    - "Klun, Lauren"
+  title: "ComStock Reference Documentation: Version 1"
+  organization: National Renewable Energy Laboratory
+  number: NREL/TP-5500-83819
+  date: 2023-03
+  serial-number:
+    doi: 10.2172/1967948
+  url:
+    value: https://www.nrel.gov/docs/fy23osti/83819.pdf
+    date: 2026-11-24
+
+reinhart-ubem-review:
+  type: article
+  author:
+    - "Reinhart, Christoph F."
+    - "Cerezo Davila, Carlos"
+  title: "Urban building energy modeling – A review of a nascent field"
+  parent:
+    type: periodical
+    title: Building and Environment
+    volume: 97
+  page-range: 196-202
+  date: 2016
+  serial-number:
+    doi: 10.1016/j.buildenv.2015.12.001
+
+cerezo-modeling-boston:
+  type: article
+  author:
+    - "Cerezo Davila, Carlos"
+    - "Reinhart, Christoph F."
+    - "Bemis, Jamie L."
+  title: "Modeling Boston: A workflow for the efficient generation and maintenance of urban building energy models from existing geospatial datasets"
+  parent:
+    type: periodical
+    title: Energy
+    volume: 117
+  page-range: 237-250
+  date: 2016
+  serial-number:
+    doi: 10.1016/j.energy.2016.10.057
+
+kesicki-macc-caution:
+  type: article
+  author:
+    - "Kesicki, Fabian"
+    - "Ekins, Paul"
+  title: "Marginal abatement cost curves: a call for caution"
+  parent:
+    type: periodical
+    title: Climate Policy
+    volume: 12
+    issue: 2
+  page-range: 219-236
+  date: 2012
+  serial-number:
+    doi: 10.1080/14693062.2011.582347
