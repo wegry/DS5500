@@ -1,0 +1,24 @@
+upgrade_id,upgrade_class,is_heat_pump,in_local_decision_options,upgrade_name
+1,standalone_heat_pump,true,false,"Variable Speed HP RTU, Electric Backup"
+2,standalone_heat_pump,true,false,"Variable Speed HP RTU, Original Heating Fuel Backup"
+3,heat_pump_with_addon,true,false,"Variable Speed HP RTU, Electric Backup, Energy Recovery"
+4,standalone_heat_pump,true,false,"Standard Performance HP RTU, Electric Backup"
+6,heat_pump_with_addon,true,false,"Standard Performance HP RTU, Electric Backup + Roof Insulation"
+7,heat_pump_with_addon,true,false,"Standard Performance HP RTU, Electric Backup + New Windows"
+12,standalone_heat_pump,true,true,VRF with DOAS
+15,standalone_heat_pump,true,false,"HP Boiler, Electric Backup"
+19,non_heat_pump,false,false,Air Side Economizers for AHUs
+20,non_heat_pump,false,false,Demand Control Ventilation
+21,non_heat_pump,false,false,Energy Recovery for AHUs
+29,standalone_heat_pump,true,true,Packaged Water-to-Air Geothermal Heat Pump
+43,non_heat_pump,false,true,LED Lighting
+46,non_heat_pump,false,true,Photovoltaics with 40pct Roof Coverage
+48,non_heat_pump,false,true,Wall Insulation
+49,non_heat_pump,false,true,Roof Insulation
+52,non_heat_pump,false,true,New Windows
+54,non_heat_pump,false,true,"Package 1, Wall + Roof Insulation + New Windows"
+55,heat_pump_package,true,true,"Package 2, LED Lighting + Variable Speed HP RTU or HP Boilers"
+56,heat_pump_package,true,true,"Package 3, Package 1 + Package 2"
+57,heat_pump_package,true,true,"Package 4, Package 2 with Standard Performance HP RTU"
+58,heat_pump_package,true,true,"Package 5, Variable Speed HP RTU or HP Boilers + Economizer + DCV + Energy Recovery"
+65,non_heat_pump,false,true,"Package 12, Photovoltaics with 40pct Roof Coverage + Roof Insulation"
