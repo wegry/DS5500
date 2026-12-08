@@ -53,4 +53,12 @@ typst compile "report/2/report 2.typ"
 
 ## License
 
-The code and documents in this repository are released under the [MIT License](LICENSE). The third-party files in [`data/raw`](data/raw/SOURCES.md) are excluded and stay under the terms of their original publishers, which `SOURCES.md` lists.
+- **Code** is released under the [MIT License](LICENSE). This includes the dbt project, the notebooks, and the `.py` scripts that make figures inside `report/` and `presentation/`.
+- **Reports and slides** in `report/` and `presentation/` (the Typst sources, figures, frozen data and PDFs) are released under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+- **Third-party material is excluded** and stays under its owners' terms:
+  - the downloads in [`data/raw`](data/raw/SOURCES.md), whose sources `SOURCES.md` lists;
+  - `figures/berdo-emissions-standards.png` in each report, a City of Boston graphic of the BERDO standards;
+  - `img/farnsworth.jpg` in presentations 2 and 3, a photo from a bostonofficespaces.com listing;
+  - `img/map.png` in presentations 2 and 3, built from OpenStreetMap tiles (map data © OpenStreetMap contributors, under the [ODbL](https://www.openstreetmap.org/copyright)).
+
+To cite this project, use GitHub's "Cite this repository" button or [`CITATION.cff`](CITATION.cff).

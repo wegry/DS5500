@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Is the Cheapest Retrofit Compliant? Estimating BERDO Retrofit Costs for Boston Office Buildings"
+abstract: "DS5500 Data Science Capstone project at Northeastern University estimating BERDO retrofit costs and compliance for Boston office buildings."
+type: software
+authors:
+  - given-names: Konstantinos
+    family-names: Theodoropoulos
+  - given-names: Zachary
+    family-names: Wegrzyniak
+  - given-names: Kateryna
+    family-names: Lysytsyna
+repository-code: "https://github.com/wegry/DS5500"
+license:
+  - MIT
+  - CC-BY-4.0
+date-released: 2026-12-08
