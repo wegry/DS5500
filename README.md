@@ -50,3 +50,7 @@ The submitted documents don't depend on these outputs. Compile any of them from 
 ```sh
 typst compile "report/2/report 2.typ"
 ```
+
+## License
+
+The code and documents in this repository are released under the [MIT License](LICENSE). The third-party files in [`data/raw`](data/raw/SOURCES.md) are excluded and stay under the terms of their original publishers, which `SOURCES.md` lists.
