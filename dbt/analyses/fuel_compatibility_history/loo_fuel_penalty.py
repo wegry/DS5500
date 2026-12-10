@@ -230,6 +230,7 @@ def figures(errors, coverage):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--reference-dir", type=Path, default=REFERENCE)
     args = parser.parse_args()
     database_sha256 = verify_coverage_exports(PARITY_EXPORTS)
     outputs = {name: [] for name in ("prediction_accuracy", "normalized_fuel_error", "coverage", "matching")}
@@ -237,7 +238,7 @@ def main():
     with duckdb.connect(str(args.database), read_only=True, config={"threads": 1}) as con:
         if snapshot_sha256(args.database) != database_sha256:
             raise ValueError("Penalty database differs from the coverage snapshot. Rerun coverage with the same --database.")
-        materialize(con, read_csv(REFERENCE / "loo_by_upgrade.csv"))
+        materialize(con, read_csv(args.reference_dir / "loo_by_upgrade.csv"))
         count = candidates(con)
         con.execute("create temp table original_neighbors as select held_out_id, neighbor_id from selected_neighbors")
         for strength in LAMBDAS:

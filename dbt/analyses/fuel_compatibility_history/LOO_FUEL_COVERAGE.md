@@ -1,4 +1,6 @@
-# Fuel coverage and leave-one-out retrofit error
+# Historical fuel compatibility investigation
+
+This completed exploratory study contains the fuel coverage, reliance, and incompatibility-penalty experiments. The independent [matching evaluation](../matching_evaluation/README.md) evaluates the production configuration from the current dbt pipeline.
 
 ## Reproduction
 
@@ -6,15 +8,26 @@ Use Python 3.14 and the locked project environment (`uv sync --locked` from the 
 
 Use a populated, checkpointed DuckDB snapshot with no accompanying `.wal` file. It must resolve `int_comstock_models` (baseline match features, fuel kWh, applicability, and all 23 upgrade simulations for every eligible office), `int_berdo_match_buildings` (BERDO cohort and fuel emissions factors), `berdo_comstock_type_crosswalk` (eligible ComStock types), and `berdo_decision_options` (local option scope). Include all dependencies of these relations if they are views. To reproduce the published results, use the supplied 618-office snapshot or rebuild its inputs and verify the cohort, scope and archive comparisons. The snapshot is a local input outside Git. The repository README describes the upstream dbt build and data requirements. If rebuilding, use a separate checkout or build directory because dbt writes its own database and analysis exports.
 
-The frozen references in [`loo_fuel_reference/`](loo_fuel_reference/) are byte-for-byte copies of the original `loo_by_upgrade.csv` and `loo_k_summary.csv`. The scripts read them from this directory, outside the normal dbt export destination.
+Build the upstream LOO relations using the [isolated rebuild instructions](../matching_evaluation/README.md), including the Boston GIS workaround if needed. Supply the directory with the regenerated `loo_by_upgrade.csv` and `loo_k_summary.csv` as `--reference-dir`. These are historical benchmark checks. The reconstruction uses the explicit 23-ID scope below and fuel use from the supplied database. The default reference directory is `dbt/analysis_outputs/matching_evaluation/upstream`.
 
-Run these commands in order from the repository root. Replace `PATH_TO_SNAPSHOT.duckdb` with the same path in both commands, or omit both `--database` flags to use `dbt/ds5500.duckdb`. Keep the basename `ds5500.duckdb` when relocating the supplied snapshot because some stored views refer to the `ds5500` catalog.
+For the exact archived benchmarks, extract the reference directory from commit `4215c9d` into a scratch directory. Run this from the repository root after creating `scratch`.
 
 ```sh
-uv run --locked python dbt/analyses/loo_fuel_coverage.py --database PATH_TO_SNAPSHOT.duckdb
-uv run --locked python dbt/analyses/loo_fuel_reliance.py
-uv run --locked python dbt/analyses/loo_fuel_penalty.py --database PATH_TO_SNAPSHOT.duckdb
+git archive --format=tar --output=scratch/fuel-refs.tar 4215c9d dbt/analyses/loo_fuel_reference
+tar -xf scratch/fuel-refs.tar -C scratch
 ```
+
+Use `scratch/dbt/analyses/loo_fuel_reference` as the reference directory in that case. The fresh upstream build reproduces the 23-upgrade evaluation. Reproducing the original 13-option local-scope comparison and the original database SHA-256 requires the original snapshot. With either database, run coverage and penalty against the same checkpointed file, keeping its basename `ds5500.duckdb` for stored view resolution.
+
+Run in order from the repository root, substituting the database and reference-directory paths.
+
+```sh
+uv run --locked python dbt/analyses/fuel_compatibility_history/loo_fuel_coverage.py --database DB_PATH --reference-dir REF_DIR
+uv run --locked python dbt/analyses/fuel_compatibility_history/loo_fuel_reliance.py
+uv run --locked python dbt/analyses/fuel_compatibility_history/loo_fuel_penalty.py --database DB_PATH --reference-dir REF_DIR
+```
+
+Set `LOO_FUEL_OUTPUT_DIR` to use a separate output directory. Use the same setting for all three commands.
 
 Coverage and penalty open the snapshot read-only and use connection-local relations. Coverage renders the dbt neighbor model and shared matching macros with Jinja. All three runs write to `dbt/analysis_outputs/loo_fuel_coverage/` or its follow-up subdirectories. Run coverage to completion before either follow-up, including when regenerating the two ignored detail CSVs. Coverage records SHA-256 digests of the snapshot and the six baseline exports consumed by the follow-ups. Reliance verifies its two CSVs against that record. Penalty verifies all six CSVs, requires a byte-identical snapshot, and checks row-level agreement at lambda zero.
 

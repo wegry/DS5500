@@ -5,6 +5,7 @@ import csv
 from collections import defaultdict
 from hashlib import file_digest
 import json
+import os
 from pathlib import Path
 
 import duckdb
@@ -17,9 +18,9 @@ matplotlib.use("Agg")
 matplotlib.rcParams.update({"svg.hashsalt": "loo-fuel-coverage", "svg.fonttype": "none"})
 import matplotlib.pyplot as plt
 
-DBT = Path(__file__).resolve().parents[1]
-OUT = DBT / "analysis_outputs" / "loo_fuel_coverage"
-REFERENCE = Path(__file__).with_name("loo_fuel_reference")
+DBT = Path(__file__).resolve().parents[2]
+OUT = Path(os.environ.get("LOO_FUEL_OUTPUT_DIR", DBT / "analysis_outputs" / "loo_fuel_coverage"))
+REFERENCE = DBT / "analysis_outputs" / "matching_evaluation" / "upstream"
 DEFAULT_DATABASE = DBT / "ds5500.duckdb"
 ERROR_EXPORTS = ("building_errors", "fuel_errors")
 PARITY_EXPORTS = ("selected_neighbors", *ERROR_EXPORTS, "fuel_coverage",
@@ -361,8 +362,9 @@ def figures(con, groups):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--reference-dir", type=Path, default=REFERENCE)
     args = parser.parse_args()
-    archived = read_csv(REFERENCE / "loo_by_upgrade.csv")
+    archived = read_csv(args.reference_dir / "loo_by_upgrade.csv")
     with duckdb.connect(str(args.database), read_only=True, config={"threads": 1}) as con:
         database_sha256 = snapshot_sha256(args.database)
         snapshot = materialize(con, archived)
@@ -402,7 +404,7 @@ def main():
         write_csv("spearman", correlations)
         write_csv("coverage_groups", groups)
         figures(con, groups)
-        archive_k = next(row for row in read_csv(REFERENCE / "loo_k_summary.csv")
+        archive_k = next(row for row in read_csv(args.reference_dir / "loo_k_summary.csv")
                          if row["k"] == "20")
         report = dict(settings=SETTINGS, pinned_upgrades=UPGRADES, local_decision_upgrades=snapshot,
                       database_sha256=database_sha256,
