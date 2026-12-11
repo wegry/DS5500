@@ -1,6 +1,6 @@
 
 // Is the Cheapest Retrofit Compliant? Estimating BERDO Retrofit Costs for Boston Office Buildings
-// Build from the repository root: typst compile "report/3/report 3.typ"
+// Build from the repository root: typst compile --root . "report/3/report 3.typ"
 
 #import "@preview/charged-ieee:0.1.4": ieee
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node
@@ -354,27 +354,55 @@ This appendix provides the BERDO data diagnostics cited in the main report, the 
 
 == Retrofit Options
 
+#let btb-components = csv("../../dbt/seeds/comstock_package_components.csv", row-type: dictionary)
+#let imputed-components = csv("../../dbt/seeds/imputed_component_costs.csv", row-type: dictionary)
+#let imputed-component-ids = imputed-components.map(row => row.btb_measure_id)
+
+// These measure descriptions summarize components or list them in a different order.
+#let clarify-cost-order = (19, 29, 56, 57, 58)
+#let retrofit-cost-cells(id, measures) = {
+  let components = btb-components.filter(row => row.upgrade_id == str(id))
+  assert(components.len() > 0, message: "Missing cost mapping for upgrade " + str(id))
+  let technologies = components.map(row => {
+    let key = row.btb_measure_id
+    if key in imputed-component-ids {
+      [\*]
+    } else {
+      assert(int(key) > 0, message: "Missing estimated cost for component " + row.component)
+      [#key]
+    }
+  }).join([, ])
+  let ordered-measures = if id in clarify-cost-order {
+    components.map(row => row.component).join(", ")
+  } else {
+    measures
+  }
+  (ordered-measures, technologies)
+}
 
 #figure(
-  table(
-    columns: (auto, auto, 1fr),
-    align: (right, left, left),
-    stroke: none,
-    inset: (x: 4pt, y: 3pt),
-    table.hline(),
-    table.header([*ID*], [*Upgrade*], [*Measures*]),
-    table.hline(stroke: 0.5pt),
-    ..retrofit-groups
-      .map(((heading, rows)) => (
-        table.cell(colspan: 3, emph(heading)),
-        ..rows.map(((id, name, measures)) => (str(id), name, measures)).flatten(),
-        table.hline(stroke: 0.5pt),
-      ))
-      .flatten()
-      .slice(0, -1),
-    table.hline(),
-  ),
-  caption: [ComStock upgrades considered. IDs are ComStock 2025 upgrade numbers. HP: heat pump; RTU: rooftop unit; DCV: demand-controlled ventilation. Heat pump RTUs may use electric or original-fuel backup heat.],
+  {
+    show table.cell: set par(justify: false)
+    table(
+      columns: (44pt, 56pt, 1fr, 49pt),
+      align: (right, left, left, left),
+      stroke: none,
+      inset: (x: 2pt, y: 1.5pt),
+      table.hline(),
+      table.header([*ComStock \ ID*], [*Upgrade*], [*Measures*], [*BTB \ technology \ ID(s)*]),
+      table.hline(stroke: 0.5pt),
+      ..retrofit-groups
+        .map(((heading, rows)) => (
+          table.cell(colspan: 4, align: left, emph(heading)),
+          ..rows.map(((id, name, measures)) => (str(id), name, ..retrofit-cost-cells(id, measures))).flatten(),
+          table.hline(stroke: 0.5pt),
+        ))
+        .flatten()
+        .slice(0, -1),
+      table.hline(),
+    )
+  },
+  caption: [ComStock 2025 retrofit options. HP: heat pump; RTU: rooftop unit; DCV: demand-controlled ventilation. Heat pump RTUs may use electric or original-fuel backup heat. BTB technology IDs identify installation cost inputs in the order of the listed measures. An asterisk (\*) marks a separately estimated component cost.],
   placement: none,
 ) <tab:upgrades>
 
