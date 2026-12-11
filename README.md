@@ -25,9 +25,10 @@ Each submitted document has its own folder with its references (`refs.yml`) and 
 | Proposal | [`report/proposal/proposal.typ`](report/proposal/proposal.typ) |
 | Report 1 | [`report/1/report 1.typ`](report/1/report%201.typ) |
 | Report 2 | [`report/2/report 2.typ`](report/2/report%202.typ) |
+| Report 2 | [`report/3/report 3.typ`](report/3/report%203.typ) |
 | Presentation 1 | [`presentation/1/presentation-1.pdf`](presentation/1/presentation-1.pdf) (PDF of the original PowerPoint) |
 | Presentation 2 | [`presentation/2/slides.typ`](presentation/2/slides.typ) |
-| Presentation 3 (draft) | [`presentation/3/slides.typ`](presentation/3/slides.typ) |
+| Presentation 3 | [`presentation/3/slides.typ`](presentation/3/slides.typ) |
 
 ## Building the Project
 
