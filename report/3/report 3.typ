@@ -225,7 +225,7 @@ Most of the 119 offices without GHG emissions report through a portfolio or camp
 #let pct(value) = fixed(100 * float(value), 1) + "%"
 #let pts(value) = fixed(value, 2)
 
-At $k = 20$, the mean absolute error (MAE), the average size of the prediction error regardless of sign, is 6.65 percentage points of emissions reduction, compared with 7.55 for pooling all other offices and 7.45 for pooling the same size class (Appendix, @fig:matching-error). MAE varies considerably by office size: 9.61, 7.30, and 3.58 points for small, medium, and large simulated offices, respectively. Of the #agree-prod.models_over_limit held-out simulations over the 2030 limit, matching correctly identifies whether a compliant option exists for #pct(agree-prod.any_compliant_option_agreement), compared with #pct(agree-all.any_compliant_option_agreement) for pooling (Appendix, @tab:decision-agreement).
+At $k = 20$, the mean absolute error (MAE), the average size of the prediction error regardless of sign, is 6.65 percentage points of emissions reduction, compared with 7.55 for pooling all other offices and 7.45 for pooling the same size class (Appendix, @fig:matching-error). MAE varies by simulated office size: 9.61, 7.30, and 3.58 points for small, medium, and large offices, respectively (@fig:match-distance-error). Of the #agree-prod.models_over_limit held-out simulations over the 2030 limit, matching correctly identifies whether a compliant option exists for #pct(agree-prod.any_compliant_option_agreement), compared with #pct(agree-all.any_compliant_option_agreement) for pooling (Appendix, @tab:decision-agreement).
 
 == Recommendations
 
@@ -723,6 +723,106 @@ Are the distance coefficients right? We chose them by five-fold cross-validation
 
 Rebuilding the leave-one-out evaluation from upstream data reproduced the archived validation results. The rebuild covers 618 simulations and 23 retrofits (14,214 predictions per configuration) and uses the same fuel-ratio predictions and emissions factors as production. At $k = 20$ with the district rule, uniform pooling has 6.73 points MAE versus 6.65 for inverse distance. With inverse distance, dropping the district rule raises MAE to 6.68. The 96 combinations of $k = 1$--24, pooling method, and district rule reproduce the report's validation export to its displayed precision.
 
+#let feature-results = csv(experiment-dir + "configuration_summary.csv", row-type: dictionary)
+#let distance-production = feature-results.find(row => row.experiment == "production")
+#let distance-loo = csv("data/match_distance_comstock.csv", row-type: dictionary)
+#let distance-berdo = csv("data/match_distance_berdo.csv", row-type: dictionary)
+#let loo-distances = distance-loo.map(row => float(row.mean_distance))
+#let berdo-distances = distance-berdo.map(row => float(row.mean_distance))
+#let loo-min = calc.min(..loo-distances)
+#let loo-max = calc.max(..loo-distances)
+#let distance-outside = berdo-distances.filter(d => d < loo-min or d > loo-max).len()
+#let median-distance(values) = {
+  let ordered = values.sorted()
+  let n = ordered.len()
+  (ordered.at(calc.div-euclid(n - 1, 2)) + ordered.at(calc.div-euclid(n, 2))) / 2
+}
+
+#figure(
+  {
+    let sizes = (
+      ("SmallOffice", [Small], rgb("#ab582a")),
+      ("MediumOffice", [Medium], rgb("#2a78d6")),
+      ("LargeOffice", [Large], rgb("#277569")),
+    )
+    let estimated = rgb("#86b6ef")
+    let missing = rgb("#ab582a")
+    let reference = (paint: luma(65), thickness: 0.7pt, dash: "dashed")
+    let x-max = calc.ceil(calc.max(..loo-distances, ..berdo-distances))
+    let y-max = 10 * calc.ceil(calc.max(..distance-loo.map(row => float(row.mae_pp))) / 10)
+    let bins = 25
+    let bin-counts = range(bins).map(i => {
+      let offices = distance-berdo.filter(row =>
+        calc.min(bins - 1, calc.floor(float(row.mean_distance) / x-max * bins)) == i
+      )
+      (offices.len(), offices.filter(row => row.stories_missing == "True").len())
+    })
+    let count-max = 20 * calc.ceil(calc.max(..bin-counts.map(pair => pair.first())) / 20)
+    stack(
+      spacing: 3pt,
+      [Leave-one-out MAE (percentage points)],
+      {
+        for (_, name, color) in sizes {
+          box(circle(radius: 2pt, fill: color))
+          h(2pt)
+          name
+          h(9pt)
+        }
+      },
+      layout(size => {
+        let gutter = 17pt
+        let width = size.width - gutter - 6pt
+        let scatter = 90pt
+        let histogram = 42pt
+        let baseline = scatter + 25pt + histogram
+        let x(d) = gutter + width * d / x-max
+        let y(error) = scatter * (1 - error / y-max)
+        let at(dx, dy, body) = place(top + left, dx: dx, dy: dy, body)
+        block(width: 100%, height: baseline + 14pt, {
+          for tick in range(0, y-max + 1, step: 10) {
+            at(0pt, y(tick) - 4pt, str(tick))
+            at(gutter, y(tick), line(length: width, stroke: 0.4pt + luma(220)))
+          }
+          for row in distance-loo {
+            let color = sizes.find(item => item.first() == row.comstock_type).at(2)
+            at(x(float(row.mean_distance)) - 1pt, y(float(row.mae_pp)) - 1pt,
+              circle(radius: 1pt, fill: color.transparentize(32%)))
+          }
+          at(gutter, y(float(distance-production.mae_pp)), line(length: width, stroke: reference))
+          at(gutter, scatter + 7pt, [BERDO offices])
+          for tick in range(0, count-max + 1, step: 20) {
+            let level = baseline - histogram * tick / count-max
+            at(0pt, level - 4pt, str(tick))
+            at(gutter, level, line(length: width, stroke: 0.4pt + luma(220)))
+          }
+          for (i, (total, unavailable)) in bin-counts.enumerate() {
+            let height = histogram * total / count-max
+            let cap = histogram * unavailable / count-max
+            let bar = width / bins - 0.4pt
+            let start = x(i * x-max / bins)
+            if total > unavailable {
+              at(start, baseline - height + cap, rect(width: bar, height: height - cap, fill: estimated, stroke: none))
+            }
+            if unavailable > 0 {
+              at(start, baseline - height, rect(width: bar, height: cap, fill: missing, stroke: none))
+            }
+          }
+          for tick in range(x-max + 1) {
+            at(x(tick) - 2pt, baseline + 3pt, str(tick))
+          }
+        })
+      }),
+      align(center)[Mean matching distance],
+      [#box(rect(width: 6pt, height: 6pt, stroke: none, fill: estimated)) BERDO with stories
+        #h(5pt)#box(rect(width: 6pt, height: 6pt, stroke: none, fill: missing)) Missing stories],
+    )
+  },
+  caption: [ComStock leave-one-out MAE and BERDO office counts by mean distance to the #distance-production.k selected donors. The dashed line marks the overall ComStock MAE of #pts(distance-production.mae_pp) points.],
+  placement: none,
+) <fig:match-distance-error>
+
+@fig:match-distance-error[Figure] shows that BERDO offices generally have higher matching distances than simulated offices (median #fixed(median-distance(berdo-distances), 3) vs. #fixed(median-distance(loo-distances), 3)), but only #distance-outside of #distance-berdo.len() fall outside the simulated range. Prediction error tends to increase with distance for small offices, while large offices generally have lower errors. The #pts(distance-production.mae_pp)-point MAE provides a useful reference but does not establish actual prediction accuracy for BERDO buildings.
+
 Removing stories raises mean and median error but lowers the 90th percentile (@tab:feature-analysis). Four-term scaling divides each term by its standard deviation over eligible BERDO--ComStock pairs before the district restriction and rescales the weights to sum to four. The resulting weights for area, EUI, fuel share, and stories are 0.356, 1.09, 1.98, and 0.569. The fuel variants change the coefficient on the sum of absolute fuel-share differences from 0.5 to 0.25 or 1.5. Scaling and tripling the fuel term reduce MAE on this cohort. These comparisons use the same held-out simulations for every variant and do not validate a newly selected metric on independent data. We keep the production configuration.
 
 #let feature-names = (
@@ -732,7 +832,6 @@ Removing stories raises mean and median error but lowers the 90th percentile (@t
   ("fuel_half", [Half fuel term]),
   ("fuel_triple", [Triple fuel term]),
 )
-#let feature-results = csv(experiment-dir + "configuration_summary.csv", row-type: dictionary)
 
 #figure(
   ztable(
