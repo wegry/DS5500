@@ -1,6 +1,6 @@
 
 // Is the Cheapest Retrofit Compliant? Estimating BERDO Retrofit Costs for Boston Office Buildings
-// Build from the repository root: typst compile "report/3/report 3.typ"
+// Build from the repository root: typst compile --root . "report/3/report 3.typ"
 
 #import "@preview/charged-ieee:0.1.4": ieee
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node
@@ -132,7 +132,7 @@ Owners might lack the capital to do all of the updates at once. Judging each pro
 
 Prior work evaluates building performance standards at city scale @andrews-bps-decarbonization @bergfeld-dc-beps, selects cost-optimal retrofits for reference buildings @luddeni-office-retrofits @eu-cost-optimal, and assigns real buildings to simulated archetypes, including in Boston @reinhart-ubem-review @cerezo-modeling-boston. Marginal abatement cost curves rank measures one at a time and miss their interactions @kesicki-macc-caution. None estimates, for each real building under an enacted standard, which retrofit is cheapest and whether it complies.
 
-*Domain problem.* Which retrofit should the owner of a Boston office over its BERDO limit choose, and does the cheapest choice comply? *Analytic problem.* BERDO reports each building's energy and emissions but not its retrofit outcomes @berdo, and ComStock simulates retrofit outcomes for synthetic buildings, not these @comstock @parker-comstock. We must transfer simulated effects to real buildings, assign Buildings Technology Baseline (BTB) installation costs @btb, rank each building's options over 20 years, and measure the error the transfer adds. We contribute a reproducible pipeline linking these sources for 297 offices (Appendix, @fig:pipeline); matching validated on held-out simulations for both emissions error and compliance; and owner and societal 20-year cost rankings of 23 retrofits, with break-even ACPs and uncertainty analysis. A staged, budget-constrained investment roadmap remains future work.
+*Domain problem.* Which retrofit should the owner of a Boston office over its BERDO limit choose, and does the cheapest choice comply? *Analytic problem.* BERDO reports each building's energy and emissions but not its retrofit outcomes @berdo. ComStock simulates retrofit outcomes for synthetic buildings, which are computer-generated representations of typical commercial buildings @comstock @parker-comstock. We must transfer simulated effects to real buildings, assign Buildings Technology Baseline (BTB) installation costs @btb, rank each building's options over 20 years, and measure the error the transfer adds. We contribute a reproducible pipeline linking these sources for 297 offices (Appendix, @fig:pipeline); matching validated on held-out simulations for both emissions error and compliance; and owner and societal 20-year cost rankings of 23 retrofits, with break-even ACPs and uncertainty analysis. A staged, budget-constrained investment roadmap remains future work.
 
 = Methods
 
@@ -165,7 +165,7 @@ $
 
 Here $A$ is floor area, $S$ is the story count, and $s_f$ is the share of energy from fuel $f$. The three absolute log ratios measure proportional differences on the same scale. We use unit coefficients for the three logarithmic differences and a coefficient of 0.5 for the sum of fuel-share differences. Halving the sum of fuel-share differences avoids counting a shift from one fuel to another twice and bounds that term between zero and one. Coefficients chosen by cross-validation do not significantly improve on these (@sec:matching-accuracy).
 
-Neither BERDO nor the city's assessor reports stories for commercial buildings, so we estimate them from the city's building roof outlines, which carry roof heights recorded for 2010 @boston-buildings, joined to the 2025 parcels @boston-parcels. A building's stories are its floor area divided by its parcel's footprint when that agrees within a factor of 1.6 with roof height divided by a 13 ft floor-to-floor height, and the height estimate otherwise. The two estimates agree for 218 of the 252 offices with both. Of the 297 offices, 266 receive an estimate; for the other 31 the stories term is zero for every candidate. The appendix (Story Estimates) describes the buildings the method misses.
+Neither BERDO nor the city's assessor reports stories for commercial buildings, so we estimate them from the city's roof outlines and parcels. A building's stories are its floor area divided by its parcel's footprint when that agrees within a factor of 1.6 with roof height divided by a 13 ft floor-to-floor height, and the height estimate otherwise. The two estimates agree for 218 of the 252 offices with both. Of the 297 offices, 266 receive an estimate; for the other 31 the stories term is zero for every candidate. The appendix (Story Estimates) describes the buildings the method misses.
 
 We rank eligible simulations by distance and retain the $k$ closest, matching only simulations with the same district-energy use status. This preserves a district-fuel baseline for district-heated offices. We use $k = 20$ because its validation error is near the minimum and recommendations change less as $k$ approaches 20 (@tab:matching-validation and @fig:k-sensitivity). We pool the neighbors with inverse-distance weights $w_(b c) = 1 \/ (d(b,c) + 10^(-6))$, giving more influence to simulations that are more similar to the BERDO building.
 
@@ -173,32 +173,25 @@ We rank eligible simulations by distance and retain the $k$ closest, matching on
 
 The fuel-specific ratios are applied to the corresponding BERDO building's observed energy consumption and greenhouse gas emissions. This approach preserves the building's reported emissions baseline and fuel-specific emissions factors while transferring the modeled effects of ComStock upgrades.
 
-If the matched simulations have no baseline consumption for a particular fuel, its ratio is set to one, leaving that fuel unchanged. Upgrade applicability is also summarized across the matched simulations. Because BERDO does not contain a complete inventory of installed equipment, the estimated impacts represent modeled retrofit opportunities rather than verified building-specific improvements.
+If the matched simulations have no baseline use of a fuel, its ratio is set to one. Applying the ratio to observed use keeps any zero baseline at zero, even if the retrofit introduces that fuel. Upgrade applicability is also summarized across the matched simulations. Because BERDO does not contain a complete inventory of installed equipment, the estimated impacts represent modeled retrofit opportunities rather than verified building-specific improvements.
 
 *Installation cost estimation.* Selected ComStock upgrades and packages are mapped to corresponding BTB technologies @btb. Installation costs are estimated from applicable component quantities and BTB unit prices, with building-level scaling where appropriate. Low, mid, and high cost estimates are retained. Options that keep the existing heating and cooling equipment are also charged for replacing it like-for-like with gas rooftop units and boilers, sized from the matched simulations; heat pump, variable refrigerant flow (VRF), and geothermal options replace it instead. All costs are in 2025 dollars, converted with the GDP price deflator @bea-deflator: BTB's from 2023 dollars, and the photovoltaic (PV), ground-loop, and economizer costs from their sources' years.
-
-The pipeline is written as SQL models in dbt, and its workflow is summarized in Appendix @fig:pipeline.
-
-
-
 
 *2030 compliance assessment.* BERDO establishes an office building emissions standard of 3.2 kg $"CO"_2"e"$ per square foot per year for the 2030-2034 compliance period @berdo-standards. For each building and retrofit scenario, estimated emissions are divided by gross floor area and compared with the applicable standard. The electricity portion of each building's emissions follows BERDO's projected grid emissions factor year by year @berdo-grid, net of the Massachusetts Renewable Portfolio Standard Class I share @ma-rps. The resulting net factor falls 12% from 2027 to 2030 and 58% from 2027 to 2046.
 
 For emissions exceeding the limit, BERDO permits ACPs. The current payment rate is \$234 per metric ton of CO#sub[2]e above the emissions limit @berdo-acp, which we hold constant in 2025 dollars. Annual ACP obligations are estimated from the remaining excess emissions in each year after each retrofit scenario, against a limit of 5.3 kg $"CO"_2"e"$ per square foot through 2029 and 3.2 from 2030, stepping down to 2.4, 1.6 and 0.8 in 2035, 2040 and 2045 @berdo-standards.
 
 
-*Cost comparison.* We compare no retrofit and 23 retrofit options over 2027--2046 using the EU global cost method for commercial buildings @eu-cost-optimal. Global cost is the present value of installation, replacement, energy bills, and emissions costs, less the straight-line residual value of equipment in 2046. Options that keep existing HVAC include like-for-like replacement. Massachusetts commercial energy prices @eia-prices @doer-oil follow the New England projections of the EIA's Annual Energy Outlook 2026 (AEO2026) @aeo. Owner costs include any ACPs owed from 2027 onward. A compliant option meets the modeled 2030 emissions limit before ACPs.
+*Cost comparison.* We compare no retrofit and 23 retrofit options over 2027--2046 using the EU global cost method for commercial buildings @eu-cost-optimal. Global cost is the present value of installation, replacement, energy bills, and emissions costs, less the straight-line residual value of equipment in 2046. Massachusetts commercial energy prices @eia-prices @doer-oil follow the New England projections of the EIA's Annual Energy Outlook 2026 (AEO2026) @aeo. Owner costs include any ACPs owed from 2027 onward. A compliant option meets the modeled 2030 emissions limit before ACPs.
 
 Two perspectives are compared. The owner pays ACPs on emissions above each year's limit and discounts at a 7% real rate, the return on private capital in the regulatory guidance of the Office of Management and Budget (OMB) @omb-a4, reinstated in 2025 @omb-m2515. Society leaves out ACPs, which are a transfer to the city, and instead prices every ton at the Environmental Protection Agency's (EPA) social cost of about \$230 per metric ton of CO#sub[2]e in 2020 dollars (\$281 in 2025 dollars) @epa-scghg, discounting at 2%, the rate underlying that estimate. Society's electricity emissions follow NLR Cambium's projected grid emission rates for ISO New England (ISO-NE), the regional grid operator @cambium, rather than BERDO's factor. For each perspective, the model identifies the lowest-cost option and, separately, the cheapest option that meets the 2030 standard.
 
-*Uncertainty.* The decisions are recomputed at low and high BTB installation costs and under AEO's alternative price cases. A Monte Carlo analysis samples installation costs, energy prices, discount rates (5--9% for the owner, 1--3% for society), and the leave-one-out retrofit-performance errors to estimate how often each recommendation stays the cheapest.
+*Uncertainty.* The decisions are recomputed at low and high BTB installation costs and under AEO's alternative price cases. A Monte Carlo analysis samples installation costs, energy prices, discount rates (5--9% for the owner, 1--3% for society), and the leave-one-out retrofit-performance errors to estimate how often each recommendation stays the cheapest. Installation costs, energy prices, and discount rates follow triangular distributions. Leave-one-out residuals are sampled with replacement by office type, using probabilities based on the building's matched office types. The random seed is 5500.
 
 
 == Evaluation
 
 Leave-one-out validation hides each of 618 ComStock offices in turn and compares its simulated retrofit reductions with predictions from the remaining simulations. We compare neighbor counts, weighting, and district-energy rules with pooling across all other offices or the same size class. We also check whether predictions put each option on the correct side of the 2030 limit and choose distance coefficients by cross-validation. We compare 20-year cost rankings for $k = 1$ through 20 and estimate the owner's break-even ACP where a compliant option exists.
-
-The recommendations are investment estimates for a decision made in 2027, not verified retrofit plans. @sec:limitations covers what these checks cannot tell us.
 
 
 #let scenario-summary = csv("data/energy_scenario_outcomes.csv", row-type: dictionary)
@@ -225,7 +218,7 @@ Most of the 119 offices without GHG emissions report through a portfolio or camp
 #let pct(value) = fixed(100 * float(value), 1) + "%"
 #let pts(value) = fixed(value, 2)
 
-Matching is worth doing. At $k = 20$, the mean absolute error (MAE), the average size of the prediction error regardless of sign, is 6.65 percentage points of emissions reduction, against 7.55 for pooling all other offices and 7.45 for pooling the same size class (Appendix, @fig:matching-error). It also gets the compliance decision right more often. Of the #agree-prod.models_over_limit held-out simulations over the 2030 limit, matching correctly says whether any compliant option exists for #pct(agree-prod.any_compliant_option_agreement), against #pct(agree-all.any_compliant_option_agreement) for pooling, and finds #pct(agree-prod.truly_compliant_predicted_compliant) of truly compliant options, against #pct(agree-all.truly_compliant_predicted_compliant), though #pct(1 - float(agree-prod.predicted_compliant_truly_compliant)) of those it calls compliant are not (Appendix, @tab:decision-agreement). The appendix also covers match closeness, the stories term, and cross-validated coefficients (@sec:feature-matching).
+At $k = 20$, the mean absolute error (MAE), the average size of the prediction error regardless of sign, is 6.65 percentage points of emissions reduction, compared with 7.55 for pooling all other offices and 7.45 for pooling the same size class (Appendix, @fig:matching-error). MAE varies by simulated office size: 9.61, 7.30, and 3.58 points for small, medium, and large offices, respectively (@fig:match-distance-error). Of the #agree-prod.models_over_limit held-out simulations over the 2030 limit, matching correctly identifies whether a compliant option exists for #pct(agree-prod.any_compliant_option_agreement), compared with #pct(agree-all.any_compliant_option_agreement) for pooling (Appendix, @tab:decision-agreement).
 
 == Recommendations
 
@@ -304,17 +297,17 @@ Compared with $k = 20$, the owner's cheapest compliant choice changes for 34 of 
 
 Did we meet our goals? Partly. We set out to help owners decide which projects to do and when, and to ask whether ACPs are a strong enough incentive. The first and last we can answer. For each of the 81 offices over the limit, the model gives the cheapest 20-year option from the owner's and society's view, and at \$234 per ton the ACP is not enough to make compliance the owner's cheapest choice for most of them. We did not get to the "when." The model makes one decision in 2027, so it cannot say whether to insulate first and add heat pumps later, even though the order matters.
 
-Three results stand out. First, matching improves on pooling, both in prediction error and in telling whether a building has a compliant option, though heat pump estimates remain rough. Second, the projected electricity factor has a larger effect on 2030 compliance than the AEO price cases. Third, owners face ACPs only on excess emissions, while society counts damages from every ton. That difference helps explain why more societal recommendations meet the limit. Raising the ACP to \$1,000 would make compliance cheapest for 50 owners, but 10 offices have no compliant option in the modeled portfolio.
+Three results stand out. First, matching improves on pooling in both prediction accuracy and identifying whether a building has a compliant option, though predictions are less reliable for small offices and heat pump upgrades. Second, the projected electricity factor has a larger effect on 2030 compliance than the AEO price cases. Third, owners face ACPs only on excess emissions, while society counts damages from every ton. That difference helps explain why more societal recommendations meet the limit. Raising the ACP to \$1,000 would make compliance cheapest for 50 owners, but 10 offices have no compliant option in the modeled portfolio. Boston may need to combine higher ACP rates with targeted retrofit incentives, since financial penalties alone may not be enough to achieve widespread emissions compliance.
 
 == Limitations <sec:limitations>
 
-*We validated against simulations, not buildings.* The leave-one-out test asks how well one ComStock simulation predicts another. We have no observed post-retrofit outcomes, so how closely a real office would track its prediction is unknown. That matters most where the model leans hardest. For 51 of the 71 offices with a compliant option, the owner's cheapest compliant option is a heat pump option, with 4--15 points of error depending on the upgrade (Appendix, @tab:per-upgrade-validation). Even among simulations, 28% of the options matching calls compliant are not (@tab:decision-agreement). Those recommendations are only as good as that error allows.
+*We validated against simulations.* Without observed post-retrofit outcomes, prediction error for real offices remains unknown. Heat pumps are the owner's cheapest compliant option for 51 of the 71 offices with a modeled compliant option. In leave-one-out tests, applicable heat pump upgrades have an MAE of 12.12 points, with savings underestimated by 6.36 points on average. Conversely, matching overestimates savings by 7.48 points for non-applicable heat pump upgrades. In held-out simulations over the 2030 limit, 28% of the options matching calls compliant miss the limit (@tab:decision-agreement).
 
-*The match cannot see a building's HVAC system.* BERDO and the assessor lack commercial HVAC labels. Simulated story counts are exact, while BERDO story counts are estimated and missing for 31 offices. Cross-validated distance coefficients did not significantly beat ours, but the search covered only one grid, scored against simulations rather than buildings.
+*The match cannot see a building's HVAC system.* BERDO and the assessor lack commercial HVAC labels, so equipment compatibility remains uncertain. Story counts are estimated for BERDO and missing for 31 offices. Withholding exact simulated stories raises MAE from 6.65 to 6.92 points, with the largest increase for large offices.
 
-*BERDO is self-reported.* 119 of the 416 offices report no GHG emissions, so they are not in the compliance analysis at all. Estimated from their energy use, 57% of those with data are over the 2030 limit against 35% of the analyzed offices, so the count of 81 offices over the limit is likely low. Mixed use adds noise: BERDO reports energy for the whole building, so an office with a ground-floor restaurant is matched as if it were all office.
+*BERDO is self-reported.* The 119 offices without GHG emissions are left out, so the count of 81 offices over the limit is likely low. Mixed use adds noise: BERDO reports energy for the whole building, so an office with a ground-floor restaurant is matched as if it were all office.
 
-*Costs are benchmarks.* Installation costs are BTB technology prices scaled by the matched simulations' equipment sizes, not building-specific engineering estimates, and existing equipment is inferred rather than observed. Equipment prices are BTB's 2030 projection, its nearest to 2027, held for all 20 years. BTB estimates represent gross installation costs. We do not include Massachusetts incentives for heat pumps, such as Mass Save rebates, so the owner's cost of heat pump options is likely overstated. Since a heat pump option is already the cheapest compliant choice for 51 of the 71 offices, rebates would likely make it cheaper still and tip some offices toward compliance.
+*Costs are benchmarks.* Installation costs are BTB technology prices scaled by the matched simulations' equipment sizes, not building-specific engineering estimates, and existing equipment is inferred rather than observed. Equipment prices are BTB's 2030 projection, its nearest to 2027, held for all 20 years. BTB estimates represent gross installation costs. We do not include Massachusetts incentives for heat pumps, such as Mass Save rebates, so the owner's cost of heat pump options is likely overstated. Rebates would likely tip some offices toward compliance.
 
 *The grid assumptions are policy, not physics.* BERDO's projected factors may be revised @berdo-grid, and the RPS rises after 2030 only "unless modified by law" @ma-rps. Cambium 2024 predates the 2025 changes to federal clean-energy tax credits, so society's grid may be too clean. Society's \$230 per ton is the EPA's 2023 estimate, and in May 2025 OMB directed agencies to limit consideration of GHG emissions @omb-m2527.
 
@@ -322,17 +315,17 @@ Three results stand out. First, matching improves on pooling, both in prediction
 
 == Next Steps
 
-Our first priority is confidence in the predicted outcomes, not more financial detail. Simulated HVAC labels improve leave-one-out predictions in our sensitivity test (@sec:feature-matching). Building permits are one candidate source. Checking against real retrofits would need engineering studies, or BERDO disclosures from buildings before and after an upgrade. Second, the 10 offices without a compliant option, where even Package 3 leaves them over the limit. Seven get within 0.65 kg CO#sub[2]e/ft#super[2]/year of it, close enough that renewable energy purchases, which BERDO allows but we do not model, might close the gap. Third, time. Letting costs change year by year, and choosing what to retrofit and when under a budget, is the multi-year roadmap we set out to build.
+Our first priority is confidence in the predicted outcomes, not more financial detail. Simulated HVAC labels improve leave-one-out predictions in our sensitivity test (@sec:feature-matching). Building permits could help identify equipment. Checking against real retrofits would need engineering studies, or BERDO disclosures from buildings before and after an upgrade. Second, the 10 offices without a compliant option, where even Package 3 leaves them over the limit. Seven get within 0.65 kg CO#sub[2]e/ft#super[2]/year of it, close enough that renewable energy purchases, which BERDO allows but we do not model, might close the gap. Third, time. Letting costs change year by year, and choosing what to retrofit and when under a budget, is the multi-year roadmap we set out to build.
 
 // ---- 10: statement of contributions ---------------------------------------
 
 = Statement of Contributions
 
-*Konstantinos Theodoropoulos:* stakeholder communication; BERDO data exploration and validation; inverse-distance weighting evaluation and dbt integration; attending office hours with Dr. Bemis.
+*Konstantinos Theodoropoulos:* stakeholder communication; BERDO data exploration; inverse-distance weighting evaluation; fuel compatibility and matching methodology validation.
 
 *Zachary Wegrzyniak:* data pipeline in dbt and DuckDB (ComStock and BERDO join, mixed-use evaluation); editing; repo setup.
 
-*Kateryna Lysytsyna:* ComStock exploration and retrofit selection; BTB–ComStock cost integration and validation; expansion to 23 retrofit options; BERDO–ComStock matching evaluation; emissions, compliance, and financial sensitivity analyses; 20-year Monte Carlo uncertainty analysis; visualizations.
+*Kateryna Lysytsyna:* Retrofit expansion and cost integration; matching validation; financial and emissions sensitivity analysis; Monte Carlo uncertainty analysis.
 
 = AI Use Disclosure
 
@@ -354,27 +347,55 @@ This appendix provides the BERDO data diagnostics cited in the main report, the 
 
 == Retrofit Options
 
+#let btb-components = csv("../../dbt/seeds/comstock_package_components.csv", row-type: dictionary)
+#let imputed-components = csv("../../dbt/seeds/imputed_component_costs.csv", row-type: dictionary)
+#let imputed-component-ids = imputed-components.map(row => row.btb_measure_id)
+
+// These measure descriptions summarize components or list them in a different order.
+#let clarify-cost-order = (19, 29, 56, 57, 58)
+#let retrofit-cost-cells(id, measures) = {
+  let components = btb-components.filter(row => row.upgrade_id == str(id))
+  assert(components.len() > 0, message: "Missing cost mapping for upgrade " + str(id))
+  let technologies = components.map(row => {
+    let key = row.btb_measure_id
+    if key in imputed-component-ids {
+      [\*]
+    } else {
+      assert(int(key) > 0, message: "Missing estimated cost for component " + row.component)
+      [#key]
+    }
+  }).join([, ])
+  let ordered-measures = if id in clarify-cost-order {
+    components.map(row => row.component).join(", ")
+  } else {
+    measures
+  }
+  (ordered-measures, technologies)
+}
 
 #figure(
-  table(
-    columns: (auto, auto, 1fr),
-    align: (right, left, left),
-    stroke: none,
-    inset: (x: 4pt, y: 3pt),
-    table.hline(),
-    table.header([*ID*], [*Upgrade*], [*Measures*]),
-    table.hline(stroke: 0.5pt),
-    ..retrofit-groups
-      .map(((heading, rows)) => (
-        table.cell(colspan: 3, emph(heading)),
-        ..rows.map(((id, name, measures)) => (str(id), name, measures)).flatten(),
-        table.hline(stroke: 0.5pt),
-      ))
-      .flatten()
-      .slice(0, -1),
-    table.hline(),
-  ),
-  caption: [ComStock upgrades considered. IDs are ComStock 2025 upgrade numbers. HP: heat pump; RTU: rooftop unit; DCV: demand-controlled ventilation. Heat pump RTUs may use electric or original-fuel backup heat.],
+  {
+    show table.cell: set par(justify: false)
+    table(
+      columns: (44pt, 56pt, 1fr, 49pt),
+      align: (right, left, left, left),
+      stroke: none,
+      inset: (x: 2pt, y: 1.5pt),
+      table.hline(),
+      table.header([*ComStock \ ID*], [*Upgrade*], [*Measures*], [*BTB \ technology \ ID(s)*]),
+      table.hline(stroke: 0.5pt),
+      ..retrofit-groups
+        .map(((heading, rows)) => (
+          table.cell(colspan: 4, align: left, emph(heading)),
+          ..rows.map(((id, name, measures)) => (str(id), name, ..retrofit-cost-cells(id, measures))).flatten(),
+          table.hline(stroke: 0.5pt),
+        ))
+        .flatten()
+        .slice(0, -1),
+      table.hline(),
+    )
+  },
+  caption: [ComStock 2025 retrofit options. HP: heat pump; RTU: rooftop unit; DCV: demand-controlled ventilation. Heat pump RTUs may use electric or original-fuel backup heat. BTB technology IDs identify installation cost inputs in the order of the listed measures. An asterisk (\*) marks a separately estimated component cost.],
   placement: none,
 ) <tab:upgrades>
 
@@ -721,7 +742,107 @@ How close are the real matches? For the median BERDO office, its 20 matched simu
 
 Are the distance coefficients right? We chose them by five-fold cross-validation over #weight-cv.settings settings: area and EUI coefficients of 0.5, 1, or 2; fuel coefficients from 0.25 to 3; stories coefficients of 0, 0.5, or 1; and standard-deviation scaling. Each fold's choice is scored only on simulations it did not see. The selected coefficients give an MAE of #pts(weight-cv.selected_mae_pp) points against #pts(weight-cv.production_mae_pp) for ours, a difference of #pts(weight-cv.difference_pp) (95% CI #pts(weight-cv.ci95_low_pp) to #pts(weight-cv.ci95_high_pp)). Every fold tripled the fuel coefficient, but the gain is within noise, so we keep unit coefficients.
 
-We reran leave-one-out matching on the final 618 simulations and 23 retrofits (14,214 predictions per configuration) using the same fuel-ratio predictions and emissions factors as production. At $k = 20$ with the district rule, uniform pooling has 6.73 points MAE versus 6.65 for inverse distance. With inverse distance, dropping the district rule raises MAE to 6.68. The 96 combinations of $k = 1$--24, pooling method, and district rule reproduce the report's validation export to its displayed precision.
+Rebuilding the leave-one-out evaluation from upstream data reproduced the archived validation results. The rebuild covers 618 simulations and 23 retrofits (14,214 predictions per configuration) and uses the same fuel-ratio predictions and emissions factors as production. At $k = 20$ with the district rule, uniform pooling has 6.73 points MAE versus 6.65 for inverse distance. With inverse distance, dropping the district rule raises MAE to 6.68. The 96 combinations of $k = 1$--24, pooling method, and district rule reproduce the report's validation export to its displayed precision.
+
+#let feature-results = csv(experiment-dir + "configuration_summary.csv", row-type: dictionary)
+#let distance-production = feature-results.find(row => row.experiment == "production")
+#let distance-loo = csv("data/match_distance_comstock.csv", row-type: dictionary)
+#let distance-berdo = csv("data/match_distance_berdo.csv", row-type: dictionary)
+#let loo-distances = distance-loo.map(row => float(row.mean_distance))
+#let berdo-distances = distance-berdo.map(row => float(row.mean_distance))
+#let loo-min = calc.min(..loo-distances)
+#let loo-max = calc.max(..loo-distances)
+#let distance-outside = berdo-distances.filter(d => d < loo-min or d > loo-max).len()
+#let median-distance(values) = {
+  let ordered = values.sorted()
+  let n = ordered.len()
+  (ordered.at(calc.div-euclid(n - 1, 2)) + ordered.at(calc.div-euclid(n, 2))) / 2
+}
+
+#figure(
+  {
+    let sizes = (
+      ("SmallOffice", [Small], rgb("#ab582a")),
+      ("MediumOffice", [Medium], rgb("#2a78d6")),
+      ("LargeOffice", [Large], rgb("#277569")),
+    )
+    let estimated = rgb("#86b6ef")
+    let missing = rgb("#ab582a")
+    let reference = (paint: luma(65), thickness: 0.7pt, dash: "dashed")
+    let x-max = calc.ceil(calc.max(..loo-distances, ..berdo-distances))
+    let y-max = 10 * calc.ceil(calc.max(..distance-loo.map(row => float(row.mae_pp))) / 10)
+    let bins = 25
+    let bin-counts = range(bins).map(i => {
+      let offices = distance-berdo.filter(row =>
+        calc.min(bins - 1, calc.floor(float(row.mean_distance) / x-max * bins)) == i
+      )
+      (offices.len(), offices.filter(row => row.stories_missing == "True").len())
+    })
+    let count-max = 20 * calc.ceil(calc.max(..bin-counts.map(pair => pair.first())) / 20)
+    stack(
+      spacing: 3pt,
+      [Leave-one-out MAE (percentage points)],
+      {
+        for (_, name, color) in sizes {
+          box(circle(radius: 2pt, fill: color))
+          h(2pt)
+          name
+          h(9pt)
+        }
+      },
+      layout(size => {
+        let gutter = 17pt
+        let width = size.width - gutter - 6pt
+        let scatter = 90pt
+        let histogram = 42pt
+        let baseline = scatter + 25pt + histogram
+        let x(d) = gutter + width * d / x-max
+        let y(error) = scatter * (1 - error / y-max)
+        let at(dx, dy, body) = place(top + left, dx: dx, dy: dy, body)
+        block(width: 100%, height: baseline + 14pt, {
+          for tick in range(0, y-max + 1, step: 10) {
+            at(0pt, y(tick) - 4pt, str(tick))
+            at(gutter, y(tick), line(length: width, stroke: 0.4pt + luma(220)))
+          }
+          for row in distance-loo {
+            let color = sizes.find(item => item.first() == row.comstock_type).at(2)
+            at(x(float(row.mean_distance)) - 1pt, y(float(row.mae_pp)) - 1pt,
+              circle(radius: 1pt, fill: color.transparentize(32%)))
+          }
+          at(gutter, y(float(distance-production.mae_pp)), line(length: width, stroke: reference))
+          at(gutter, scatter + 7pt, [BERDO offices])
+          for tick in range(0, count-max + 1, step: 20) {
+            let level = baseline - histogram * tick / count-max
+            at(0pt, level - 4pt, str(tick))
+            at(gutter, level, line(length: width, stroke: 0.4pt + luma(220)))
+          }
+          for (i, (total, unavailable)) in bin-counts.enumerate() {
+            let height = histogram * total / count-max
+            let cap = histogram * unavailable / count-max
+            let bar = width / bins - 0.4pt
+            let start = x(i * x-max / bins)
+            if total > unavailable {
+              at(start, baseline - height + cap, rect(width: bar, height: height - cap, fill: estimated, stroke: none))
+            }
+            if unavailable > 0 {
+              at(start, baseline - height, rect(width: bar, height: cap, fill: missing, stroke: none))
+            }
+          }
+          for tick in range(x-max + 1) {
+            at(x(tick) - 2pt, baseline + 3pt, str(tick))
+          }
+        })
+      }),
+      align(center)[Mean matching distance],
+      [#box(rect(width: 6pt, height: 6pt, stroke: none, fill: estimated)) BERDO with stories
+        #h(5pt)#box(rect(width: 6pt, height: 6pt, stroke: none, fill: missing)) Missing stories],
+    )
+  },
+  caption: [ComStock leave-one-out MAE and BERDO office counts by mean distance to the #distance-production.k selected donors. The dashed line marks the overall ComStock MAE of #pts(distance-production.mae_pp) points.],
+  placement: none,
+) <fig:match-distance-error>
+
+@fig:match-distance-error[Figure] shows that BERDO offices generally have higher matching distances than simulated offices (median #fixed(median-distance(berdo-distances), 3) vs. #fixed(median-distance(loo-distances), 3)), but only #distance-outside of #distance-berdo.len() fall outside the simulated range. Prediction error tends to increase with distance for small offices, while large offices generally have lower errors. The #pts(distance-production.mae_pp)-point MAE provides a useful reference but does not establish actual prediction accuracy for BERDO buildings.
 
 Removing stories raises mean and median error but lowers the 90th percentile (@tab:feature-analysis). Four-term scaling divides each term by its standard deviation over eligible BERDO--ComStock pairs before the district restriction and rescales the weights to sum to four. The resulting weights for area, EUI, fuel share, and stories are 0.356, 1.09, 1.98, and 0.569. The fuel variants change the coefficient on the sum of absolute fuel-share differences from 0.5 to 0.25 or 1.5. Scaling and tripling the fuel term reduce MAE on this cohort. These comparisons use the same held-out simulations for every variant and do not validate a newly selected metric on independent data. We keep the production configuration.
 
@@ -732,7 +853,6 @@ Removing stories raises mean and median error but lowers the 90th percentile (@t
   ("fuel_half", [Half fuel term]),
   ("fuel_triple", [Triple fuel term]),
 )
-#let feature-results = csv(experiment-dir + "configuration_summary.csv", row-type: dictionary)
 
 #figure(
   ztable(
@@ -924,7 +1044,7 @@ We independently re-ranked the final 20-year cost rows at every $k$ from 1 throu
 
 Matching against all-office pooling improves MAE by 0.90 points (95% CI 0.58--1.22) and lowers error for 68.9% of the held-out simulations. Under the frozen grid factor, the owner's compliant count remains 42 of 99 when switching to AEO baseline prices. Under projected conditions, the societal count ranges from 44 to 47 across alternative price cases. Of the 71 offices with a compliant option, 21 have a break-even ACP above \$1,000 per metric ton, including six above \$10,000.
 
-At $k = 20$, the median absolute error is 2.82 points and the 90th percentile is 19.9. Heat pump options are chosen for 33 buildings from each perspective.
+Across individual upgrade predictions at $k = 20$, median absolute error is 2.82 points and the 90th percentile is 19.9. Heat pump options are chosen for 33 buildings from each perspective.
 
 The cheapest choice is unchanged across low, mid, and high BTB installation costs for 33 offices from the owner's view and 61 from society's. At Farnsworth Street, Packages 2 and 4 tie for second. Air-handler energy recovery is the owner's cheapest option that misses the 2030 limit and costs about \$162,000 more than the boiler.
 
