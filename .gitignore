@@ -253,3 +253,6 @@ dbt/target/
 # --zero-uncertainty parity checks
 dbt/analysis_outputs/loo_residuals.csv
 dbt/analysis_outputs/*_zero_check/
+# Matching evaluation and historical fuel-compatibility artifacts
+/dbt/analysis_outputs/loo_fuel_coverage/
+/dbt/analysis_outputs/matching_evaluation/
