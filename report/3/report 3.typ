@@ -332,7 +332,7 @@ Our first priority is confidence in the predicted outcomes, not more financial d
 
 *Zachary Wegrzyniak:* data pipeline in dbt and DuckDB (ComStock and BERDO join, mixed-use evaluation); editing; repo setup.
 
-*Kateryna Lysytsyna:* ComStock exploration and retrofit selection; BTB–ComStock cost integration and validation; expansion to 23 retrofit options; BERDO–ComStock matching evaluation; emissions, compliance, and financial sensitivity analyses; 20-year Monte Carlo uncertainty analysis; visualizations.
+*Kateryna Lysytsyna:* Retrofit expansion and cost integration; matching validation; financial and emissions sensitivity analysis; Monte Carlo uncertainty analysis.
 
 = AI Use Disclosure
 
