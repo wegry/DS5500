@@ -328,7 +328,7 @@ Our first priority is confidence in the predicted outcomes, not more financial d
 
 = Statement of Contributions
 
-*Konstantinos Theodoropoulos:* stakeholder communication; BERDO data exploration and validation; inverse-distance weighting evaluation and dbt integration; fuel compatibility investigation; matching methodology validation; attending office hours with Dr. Bemis.
+*Konstantinos Theodoropoulos:* stakeholder communication; BERDO data exploration; inverse-distance weighting evaluation; fuel compatibility and matching methodology validation.
 
 *Zachary Wegrzyniak:* data pipeline in dbt and DuckDB (ComStock and BERDO join, mixed-use evaluation); editing; repo setup.
 
